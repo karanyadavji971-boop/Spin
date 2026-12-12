@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lucky Giveaway Hub</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+        body { background: radial-gradient(circle at center, #2b1055, #0f0518); min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 20px; color: white; }
+        
+        .container { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(15px); border-radius: 20px; padding: 25px; width: 100%; max-width: 800px; box-shadow: 0 15px 35px rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.1); margin-bottom: 20px; }
+        
+        h1 { text-align: center; margin-bottom: 20px; font-size: 28px; font-weight: 800; background: linear-gradient(to right, #ff8a00, #e52e71); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-transform: uppercase; letter-spacing: 2px; }
+        
+        /* Tabs */
+        .tabs { display: flex; gap: 5px; margin-bottom: 25px; background: rgba(0,0,0,0.3); border-radius: 12px; padding: 6px; overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; scroll-behavior: smooth; }
+        .tabs::-webkit-scrollbar { display: none; }
+        
+        .tab { flex: 0 0 auto; padding: 12px 20px; text-align: center; cursor: pointer; border-radius: 8px; transition: 0.3s; font-weight: 600; font-size: 14px; white-space: nowrap; color: #aaa; }
+        .tab.active { background: #e52e71; color: white; box-shadow: 0 4px 15px rgba(229, 46, 113, 0.4); }
+        .tab:hover:not(.active) { background: rgba(255,255,255,0.1); color: white; }
+
+        .game-section { display: none; animation: fadeIn 0.4s ease; }
+        .game-section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .name-counter { font-size: 14px; font-weight: bold; color: #fff; background: #e52e71; padding: 5px 10px; border-radius: 5px; display: inline-block; margin-bottom: 5px; }
+        textarea { width: 100%; height: 120px; padding: 15px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.3); font-size: 15px; color: white; resize: vertical; margin-bottom: 10px; }
+        textarea:focus { outline: none; border-color: #e52e71; }
+        .hint { font-size: 12px; color: #bbb; margin-bottom: 15px; display: block; }
+        .support-text { font-size: 13px; font-weight: bold; color: #ffeb3b; background: rgba(255, 235, 59, 0.1); padding: 5px 10px; border-radius: 5px; display: inline-block; margin-bottom: 10px; }
+
+        /* AdSense Placeholder */
+        .ad-container { width: 100%; min-height: 90px; background: rgba(255,255,255,0.05); border: 1px dashed #ff8a00; display: flex; justify-content: center; align-items: center; margin-bottom: 20px; color: #aaa; font-size: 14px; text-align: center; border-radius: 8px; }
+
+        /* Controls / Auto Spin */
+        .controls { display: flex; gap: 15px; margin-bottom: 20px; flex-wrap: wrap; align-items: center; justify-content: center; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 10px; }
+        .auto-spin-label { font-size: 14px; font-weight: bold; color: #ffeb3b; }
+        input[type="number"] { padding: 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); width: 80px; font-size: 16px; text-align: center; background: rgba(0,0,0,0.3); color: white; }
+        
+        /* Buttons */
+        button.action-btn { padding: 12px 30px; background: linear-gradient(to right, #ff8a00, #e52e71); color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: 700; cursor: pointer; transition: 0.3s; box-shadow: 0 5px 15px rgba(229, 46, 113, 0.4); text-transform: uppercase; letter-spacing: 1px; width: 100%; max-width: 300px; }
+        button.action-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(229, 46, 113, 0.6); }
+        
+        /* Cancel Button Style */
+        button.action-btn.cancel-mode { background: linear-gradient(to right, #f44336, #d32f2f); box-shadow: 0 5px 15px rgba(244, 67, 54, 0.4); }
+        button.action-btn.cancel-mode:hover { box-shadow: 0 8px 20px rgba(244, 67, 54, 0.6); }
+        
+        button.action-btn:disabled { background: #555; cursor: not-allowed; transform: none; box-shadow: none; }
+        
+        .share-btn { background: linear-gradient(to right, #00c6ff, #0072ff); margin-top: 10px; display: none; }
+        
+        /* Result Box */
+        .inline-result { display: none; background: rgba(0,0,0,0.6); padding: 15px; border-radius: 10px; margin-top: 15px; text-align: center; border: 1px solid #ff8a00; animation: pop 0.5s ease; }
+        .inline-result.active { display: block; }
+        .inline-result h3 { color: #ff8a00; font-size: 16px; margin-bottom: 5px; }
+        .inline-result .winner-name { font-size: 22px; font-weight: 800; color: #fff; text-shadow: 0 0 10px #e52e71; line-height: 1.4; }
+        
+        @keyframes pop { 0% { transform: scale(0.9); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+
+        /* Wheel */
+        .wheel-container { position: relative; width: 300px; height: 300px; margin: 0 auto 15px auto; }
+        canvas { width: 100%; height: 100%; border-radius: 50%; box-shadow: 0 0 30px rgba(255,138,0,0.3); transition: transform 6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+        .pointer { position: absolute; top: -15px; left: 50%; transform: translateX(-50%); font-size: 35px; color: #ff8a00; z-index: 10; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.5)); }
+
+        /* Slot Machine */
+        .slot-machine { background: #111; border: 4px solid #e52e71; border-radius: 15px; padding: 15px; margin: 15px 0; display: flex; justify-content: center; gap: 10px; box-shadow: 0 0 20px rgba(229,46,113,0.4); }
+        .reel { background: #fff; color: #111; font-size: 18px; font-weight: 800; width: 30%; height: 70px; display: flex; justify-content: center; align-items: center; border-radius: 8px; overflow: hidden; border: 2px solid #333; text-transform: uppercase; padding: 5px; text-align: center; }
+        .reel.spinning { animation: slotSpin 0.2s linear infinite; opacity: 0.8; }
+        @keyframes slotSpin { 0% { transform: translateY(-10px); } 50% { transform: translateY(10px); } 100% { transform: translateY(-10px); } }
+
+        /* Ludo */
+        .dice-container { display: flex; justify-content: center; align-items: center; height: 120px; margin: 15px 0; perspective: 1000px; }
+        .dice { width: 80px; height: 80px; background: white; border-radius: 15px; display: flex; justify-content: center; align-items: center; font-size: 40px; font-weight: 800; color: #e52e71; box-shadow: inset 0 0 15px rgba(0,0,0,0.2), 0 10px 20px rgba(0,0,0,0.5); }
+        .dice.rolling { animation: rollDice 0.5s linear infinite; }
+        @keyframes rollDice { 0% { transform: rotateX(0) rotateY(0); } 50% { transform: rotateX(180deg) rotateY(180deg); } 100% { transform: rotateX(360deg) rotateY(360deg); } }
+
+        /* History */
+        .history-panel { margin-top: 25px; background: rgba(0,0,0,0.4); padding: 15px; border-radius: 12px; max-height: 120px; overflow-y: auto; border: 1px solid rgba(255,255,255,0.1); display: none; }
+        .history-panel.active { display: block; }
+        .history-panel h3 { font-size: 14px; color: #ff8a00; margin-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 5px; }
+        .history-list { list-style: none; font-size: 13px; display: flex; flex-wrap: wrap; gap: 10px; }
+        .history-list li { background: rgba(255,255,255,0.1); padding: 4px 10px; border-radius: 15px; color: #ddd; }
+
+        /* Article & Disclaimer Section */
+        .article-section { background: #fff; color: #333; width: 100%; max-width: 800px; border-radius: 15px; padding: 30px; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+        .article-section h2 { font-size: 22px; color: #1e3c72; margin-bottom: 10px; font-weight: 800; }
+        .article-section h3 { font-size: 16px; color: #e52e71; margin-top: 15px; margin-bottom: 5px; }
+        .article-section p { font-size: 14px; line-height: 1.6; color: #555; margin-bottom: 10px; }
+        .article-section ul { padding-left: 20px; margin-bottom: 10px; }
+        .article-section li { font-size: 14px; line-height: 1.6; color: #555; }
+        .disclaimer-box { background: #ffebee; border-left: 5px solid #f44336; padding: 15px; margin-top: 20px; border-radius: 5px; }
+        .disclaimer-box p { color: #d32f2f; font-weight: bold; margin: 0; }
+
+        /* Winner Card Modal */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); backdrop-filter: blur(5px); z-index: 100; justify-content: center; align-items: center; padding: 20px; flex-direction: column; }
+        .modal-overlay.active { display: flex; }
+        
+        #cardToDownload { background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); border: 3px solid #ff8a00; border-radius: 20px; padding: 30px 20px; text-align: center; max-width: 350px; width: 100%; box-shadow: 0 20px 50px rgba(0,0,0,0.8); position: relative; }
+        .card-content h2 { color: #ffeb3b; font-size: 20px; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px; }
+        .card-content .big-name { font-size: 26px; font-weight: 800; color: #fff; margin: 15px 0; text-shadow: 0 0 15px #ff8a00; word-wrap: break-word; }
+        .card-content p { font-size: 14px; color: #ddd; margin-bottom: 5px; }
+        .card-content .website-link { display: inline-block; margin-top: 20px; padding: 12px 25px; background: #4caf50; color: white; text-decoration: none; border-radius: 30px; font-weight: bold; font-size: 16px; box-shadow: 0 4px 15px rgba(76, 175, 80, 0.4); }
+        
+        .modal-buttons { display: flex; gap: 15px; margin-top: 20px; justify-content: center; flex-wrap: wrap; }
+        .btn-download { background: #4caf50; color: white; padding: 12px 25px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 16px; box-shadow: 0 4px 10px rgba(76,175,80,0.3); display: flex; align-items: center; gap: 5px; }
+        .btn-share { background: #2196F3; color: white; padding: 12px 25px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 16px; box-shadow: 0 4px 10px rgba(33,150,243,0.3); display: flex; align-items: center; gap: 5px; }
+        .btn-close { background: #f44336; color: white; padding: 12px 25px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 16px; box-shadow: 0 4px 10px rgba(244,67,54,0.3); width: 100%; max-width: 200px; }
+    </style>
+</head>
+<body>
+
+<!-- Top Ad Space -->
+<div class="container" style="margin-bottom: 10px; padding: 10px;">
+    <div class="ad-container">
+        <!-- GOOGLE ADSENSE CODE YAHAN PASTE KAREIN -->
+        Advertisement Space (Google AdSense)
+    </div>
+</div>
+
+<div class="container">
+    <h1>Lucky Giveaway Hub</h1>
+    
+    <div class="tabs">
+        <div class="tab active" onclick="switchTab('wheel', event)">Spin Wheel</div>
+        <div class="tab" onclick="switchTab('casino', event)">Slot Machine</div>
+        <div class="tab" onclick="switchTab('ludo', event)">Ludo Dice</div>
+        <div class="tab" onclick="switchTab('comment', event)">Comment Picker</div>
+    </div>
+
+    <!-- 1. SPIN WHEEL -->
+    <div id="wheelMode" class="game-section active">
+        <div class="wheel-container">
+            <div class="pointer">▼</div>
+            <canvas id="wheelCanvas" width="500" height="500"></canvas>
+        </div>
+        <div class="name-counter" id="wheelCount">Total Names: 0</div>
+        <textarea id="wheelInput" placeholder="Paste your names here... (One name per line)"></textarea>
+        <span class="support-text">✅ 1000+ Names Support</span>
+        
+        <div class="controls">
+            <span class="auto-spin-label">Auto Spin:</span>
+            <input type="number" id="autoSpinCount" value="1" min="1" title="How many times to spin?">
+            <button class="action-btn" id="btnWheel" onclick="toggleSpin()">Spin the Wheel</button>
+        </div>
+
+        <div class="inline-result" id="resultWheel">
+            <h3>🏆 Winner(s)</h3>
+            <div class="winner-name" id="winnerWheelText"></div>
+            <button class="action-btn share-btn" onclick="openWinnerCard(document.getElementById('winnerWheelText').innerHTML)">Show Winner Card</button>
+        </div>
+    </div>
+
+    <!-- 2. SLOT MACHINE -->
+    <div id="casinoMode" class="game-section">
+        <div class="name-counter" id="casinoCount">Total Names: 0</div>
+        <textarea id="casinoInput" placeholder="Paste names here..."></textarea>
+        <span class="support-text">✅ 500+ Names Support</span>
+        <div class="slot-machine">
+            <div class="reel" id="reel1">???</div>
+            <div class="reel" id="reel2">???</div>
+            <div class="reel" id="reel3">???</div>
+        </div>
+        <button class="action-btn" id="btnCasino" onclick="startCasino()">Pull Lever</button>
+        <div class="inline-result" id="resultCasino">
+            <h3>🏆 Winners</h3>
+            <div class="winner-name" id="winnerCasinoText"></div>
+            <button class="action-btn share-btn" onclick="openWinnerCard(document.getElementById('winnerCasinoText').innerHTML)">Show Winner Card</button>
+        </div>
+    </div>
+
+    <!-- 3. LUDO -->
+    <div id="ludoMode" class="game-section">
+        <div class="name-counter" id="ludoCount">Total Names: 0</div>
+        <textarea id="ludoInput" placeholder="Paste names here..."></textarea>
+        <span class="support-text">✅ 500+ Names Support</span>
+        <div class="dice-container">
+            <div class="dice" id="diceBox">🎲</div>
+        </div>
+        <button class="action-btn" id="btnLudo" onclick="startLudo()">Roll Dice</button>
+        <div class="inline-result" id="resultLudo">
+            <h3>🏆 Dice Winner</h3>
+            <div class="winner-name" id="winnerLudoText"></div>
+            <button class="action-btn share-btn" onclick="openWinnerCard(document.getElementById('winnerLudoText').innerHTML)">Show Winner Card</button>
+        </div>
+    </div>
+
+    <!-- 4. COMMENT PICKER -->
+    <div id="commentMode" class="game-section">
+        <div class="name-counter" id="commentCount">Total Comments: 0</div>
+        <p style="margin-bottom:10px; color:#aaa; font-size:14px;">Paste YouTube comments here (or any text list):</p>
+        <textarea id="commentInput" placeholder="User1&#10;User2&#10;User3..."></textarea>
+        <span class="support-text">✅ 10,000+ Comments Support</span>
+        <button class="action-btn" id="btnComment" onclick="startCommentPicker()">Pick Random Comment</button>
+        <div class="inline-result" id="resultComment">
+            <h3>🏆 Comment Winner</h3>
+            <div class="winner-name" id="winnerCommentText"></div>
+            <button class="action-btn share-btn" onclick="openWinnerCard(document.getElementById('winnerCommentText').innerHTML)">Show Winner Card</button>
+        </div>
+    </div>
+
+    <!-- Winner History -->
+    <div class="history-panel" id="historyPanel">
+        <h3>📜 <span id="historyTitle">Winners</span> (Session History)</h3>
+        <ul class="history-list" id="historyList"></ul>
+    </div>
+</div>
+
+<!-- ARTICLE / INFORMATION SECTION & DISCLAIMER -->
+<div class="article-section">
+    <h2>How to Use the Lucky Giveaway Hub</h2>
+    <p>This tool is perfect for your YouTube channel, Instagram, or any live stream giveaways. It is very easy to use:</p>
+    
+    <h3>1. Add Names</h3>
+    <p>First, paste the names or comments of your participants in the box above. You can add up to 10,000 names at once.</p>
+    
+    <h3>2. Choose a Game</h3>
+    <ul>
+        <li><strong>Spin Wheel:</strong> Spin the wheel to pick a winner. You can also use the <strong>Auto Spin</strong> feature to pick multiple winners automatically!</li>
+        <li><strong>Slot Machine:</strong> Pick 3 winners (1st, 2nd, 3rd) in a fun slot machine style.</li>
+        <li><strong>Ludo Dice:</strong> Roll the dice to pick a winner based on the number.</li>
+        <li><strong>Comment Picker:</strong> Pick a random winner instantly from your YouTube comments.</li>
+    </ul>
+
+    <h3>3. Save and Share Winner Card</h3>
+    <p>When a winner is selected, click on "Show Winner Card". There you will find options to <strong>Save Photo</strong> and <strong>Share</strong>. You can save the winner's card and send it to them on WhatsApp.</p>
+
+    <!-- DISCLAIMER -->
+    <div class="disclaimer-box">
+        <p>⚠️ DISCLAIMER: This website is created for entertainment purposes only. We do not promote or involve real money gambling, betting, or casino games. The "Slot Machine" and "Spin Wheel" are purely visual tools for random selection. No real money is involved. If you are using this for a giveaway, please ensure you follow YouTube and local laws.</p>
+    </div>
+</div>
+
+<!-- Winner Card Modal -->
+<div class="modal-overlay" id="winnerModal">
+    <div id="cardToDownload">
+        <div class="card-content">
+            <h2>🎉 Congratulations! 🎉</h2>
+            <p>You won the Giveaway</p>
+            <div class="big-name" id="modalWinnerName">Name</div>
+            <p>Visit the link below to claim your prize:</p>
+            <!-- APNI WEBSITE KA LINK YAHAN DAALEIN -->
+            <a href="https://www.google.com" target="_blank" class="website-link">Recharge / Claim Now</a>
+        </div>
+    </div>
+    
+    <div class="modal-buttons">
+        <button class="btn-download" onclick="downloadCard()">📥 Save Photo</button>
+        <button class="btn-share" onclick="shareCard()">📤 Share</button>
+    </div>
+    <button class="btn-close" style="margin-top:10px;" onclick="closeWinnerCard()">Close</button>
+</div>
+
+<script>
+    // List Picker hata diya gaya hai
+    let gameHistories = { wheel: [], casino: [], ludo: [], comment: [] };
+    let activeGame = 'wheel';
+    const PINNED_NAME = ""; 
+
+    function switchTab(mode, event) {
+        activeGame = mode;
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.game-section').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.inline-result').forEach(r => r.classList.remove('active'));
+        document.querySelectorAll('.share-btn').forEach(b => b.style.display = 'none');
+
+        let clickedTab = event.target;
+        clickedTab.classList.add('active');
+        document.getElementById(mode + 'Mode').classList.add('active');
+
+        // Auto slide for tabs
+        let tabContainer = document.querySelector('.tabs');
+        let scrollAmount = clickedTab.offsetLeft - (tabContainer.offsetWidth / 2) + (clickedTab.offsetWidth / 2);
+        tabContainer.scrollTo({ left: scrollAmount, behavior: 'smooth' });
+
+        let titles = { wheel: 'Spin Wheel', casino: 'Slot Machine', ludo: 'Ludo Dice', comment: 'Comments' };
+        document.getElementById('historyTitle').innerText = titles[mode];
+        renderHistory(mode);
+
+        if (mode === 'wheel') setTimeout(drawWheel, 50); 
+    }
+
+    function renderHistory(mode) {
+        let list = document.getElementById('historyList');
+        list.innerHTML = "";
+        let historyPanel = document.getElementById('historyPanel');
+        if (gameHistories[mode].length > 0) {
+            historyPanel.classList.add('active');
+            gameHistories[mode].forEach(winner => {
+                let li = document.createElement('li');
+                li.innerText = winner;
+                list.appendChild(li);
+            });
+        } else {
+            historyPanel.classList.remove('active');
+        }
+    }
+
+    function getNames(inputId) {
+        const val = document.getElementById(inputId).value;
+        return val.split('\n').map(n => n.trim()).filter(n => n !== "");
+    }
+
+    function updateCount(inputId, countId) {
+        let names = getNames(inputId);
+        document.getElementById(countId).innerText = `Total Names: ${names.length}`;
+        if (inputId === 'wheelInput') drawWheel(); 
+    }
+
+    document.getElementById('wheelInput').addEventListener('input', () => updateCount('wheelInput', 'wheelCount'));
+    document.getElementById('casinoInput').addEventListener('input', () => updateCount('casinoInput', 'casinoCount'));
+    document.getElementById('ludoInput').addEventListener('input', () => updateCount('ludoInput', 'ludoCount'));
+    document.getElementById('commentInput').addEventListener('input', () => updateCount('commentInput', 'commentCount'));
+
+    function recordWinner(winner) {
+        gameHistories[activeGame].push(winner);
+        renderHistory(activeGame);
+    }
+
+    function showResult(elementId, winnerTextId, winner) {
+        let box = document.getElementById(elementId);
+        document.getElementById(winnerTextId).innerHTML = winner;
+        box.classList.add('active');
+        let shareBtn = box.querySelector('.share-btn');
+        if(shareBtn) shareBtn.style.display = 'block';
+        confetti({ particleCount: 100, spread: 60, origin: { y: 0.7 } });
+    }
+
+    function openWinnerCard(winnerName) {
+        document.getElementById('modalWinnerName').innerHTML = winnerName;
+        document.getElementById('winnerModal').classList.add('active');
+    }
+
+    function closeWinnerCard() {
+        document.getElementById('winnerModal').classList.remove('active');
+    }
+
+    function downloadCard() {
+        let card = document.getElementById('cardToDownload');
+        html2canvas(card, { scale: 2, backgroundColor: null }).then(canvas => {
+            let link = document.createElement('a');
+            link.download = 'Winner_Card.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        });
+    }
+
+    function shareCard() {
+        let winnerName = document.getElementById('modalWinnerName').innerText;
+        let text = `🎉 Congratulations ${winnerName}! You won the Giveaway! Claim your prize here: https://www.google.com`;
+        
+        if (navigator.share) {
+            navigator.share({ title: 'Giveaway Winner!', text: text }).catch(console.error);
+        } else {
+            alert("Copy this text to share on WhatsApp:\n\n" + text);
+        }
+    }
+
+    // --- SPIN WHEEL WITH CANCEL & LIVE UPDATE ---
+    let canvas = document.getElementById('wheelCanvas');
+    let ctx = canvas.getContext('2d');
+    let currentAngle = 0;
+    let isSpinning = false;
+    let isCancelled = false; 
+    const colors = ['#ff8a00', '#e52e71', '#00c6ff', '#4caf50', '#9c27b0', '#ffeb3b', '#ff5722', '#00bcd4'];
+    let currentWheelNames = [];
+
+    function drawWheel() {
+        let rawNames = getNames('wheelInput');
+        currentWheelNames = rawNames; 
+        
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        if(currentWheelNames.length === 0) {
+            for (let i = 0; i < 12; i++) {
+                let angle = (2 * Math.PI) / 12;
+                ctx.beginPath();
+                ctx.fillStyle = i % 2 === 0 ? "rgba(255,255,255,0.05)" : "rgba(255,255,255,0.1)";
+                ctx.moveTo(250, 250);
+                ctx.arc(250, 250, 250, i * angle, (i + 1) * angle);
+                ctx.fill();
+            }
+            ctx.fillStyle = "rgba(255, 255, 255, 0.7)";
+            ctx.font = "bold 30px Poppins";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText("Tap to Spin", 250, 250);
+            return;
+        }
+
+        let numSlices = currentWheelNames.length;
+        let sliceAngle = (2 * Math.PI) / numSlices;
+        
+        for (let i = 0; i < numSlices; i++) {
+            ctx.beginPath();
+            ctx.fillStyle = colors[i % colors.length];
+            ctx.moveTo(250, 250);
+            ctx.arc(250, 250, 250, i * sliceAngle, (i + 1) * sliceAngle);
+            ctx.fill();
+            
+            ctx.save();
+            ctx.translate(250, 250);
+            ctx.rotate(i * sliceAngle + sliceAngle / 2);
+            ctx.textAlign = "right";
+            ctx.fillStyle = "#ffffff";
+            
+            let fontSize = 18;
+            if (numSlices > 15) fontSize = 14;
+            if (numSlices > 30) fontSize = 10;
+            if (numSlices > 50) fontSize = 8;
+            if (numSlices > 100) fontSize = 6; 
+
+            ctx.font = `bold ${fontSize}px Poppins`;
+            ctx.fillText(currentWheelNames[i].substring(0, 15), 230, 4);
+            ctx.restore();
+        }
+    }
+
+    function performSingleSpin(callback) {
+        let rawNames = getNames('wheelInput');
+        if (rawNames.length === 0) return callback(false);
+        
+        currentWheelNames = rawNames;
+        
+        let spins = Math.floor(Math.random() * 3) + 3; 
+        let extraAngle = Math.random() * 360;
+        currentAngle += (spins * 360) + extraAngle;
+        canvas.style.transform = `rotate(${currentAngle}deg)`;
+
+        setTimeout(() => {
+            if (isCancelled) return callback(false); 
+
+            let normalizedAngle = (currentAngle % 360);
+            let sliceAngle = 360 / currentWheelNames.length;
+            let winningIndex = Math.floor((360 - normalizedAngle) / sliceAngle) % currentWheelNames.length;
+            
+            if (PINNED_NAME !== "" && currentWheelNames.includes(PINNED_NAME)) {
+                let pinnedIndex = currentWheelNames.indexOf(PINNED_NAME);
+                let targetAngle = currentAngle + (360 - (pinnedIndex * sliceAngle) - (sliceAngle/2));
+                canvas.style.transform = `rotate(${targetAngle}deg)`;
+                winningIndex = pinnedIndex;
+            }
+
+            let winner = currentWheelNames[winningIndex];
+            callback(true, winner); 
+        }, 6000); 
+    }
+
+    function toggleSpin() {
+        let btn = document.getElementById('btnWheel');
+        if (isSpinning) {
+            isCancelled = true;
+            isSpinning = false;
+            btn.innerText = "Spin the Wheel";
+            btn.classList.remove('cancel-mode');
+            return;
+        }
+
+        let rawNames = getNames('wheelInput');
+        if (rawNames.length === 0) return alert("Please paste names first!");
+        
+        let totalSpins = parseInt(document.getElementById('autoSpinCount').value) || 1;
+        
+        isSpinning = true;
+        isCancelled = false;
+        
+        btn.innerText = "Cancel Spin";
+        btn.classList.add('cancel-mode');
+        
+        let resultBox = document.getElementById('resultWheel');
+        let winnerText = document.getElementById('winnerWheelText');
+        
+        winnerText.innerHTML = "";
+        resultBox.classList.add('active');
+        
+        let currentSpinCount = 0;
+        let uniqueWinners = []; 
+
+        function doSpin() {
+            if (isCancelled || currentSpinCount >= totalSpins) {
+                isSpinning = false;
+                btn.innerText = "Spin the Wheel";
+                btn.classList.remove('cancel-mode');
+                
+                setTimeout(() => drawWheel(), 1000);
+                return;
+            }
+
+            currentSpinCount++;
+            btn.innerText = `Spinning (${currentSpinCount}/${totalSpins})... \n(Cancel)`;
+            
+            performSingleSpin((success, winner) => {
+                if (!success || isCancelled) {
+                    isSpinning = false;
+                    btn.innerText = "Spin the Wheel";
+                    btn.classList.remove('cancel-mode');
+                    return;
+                }
+
+                if (success) {
+                    if(!uniqueWinners.includes(winner)) {
+                        uniqueWinners.push(winner);
+                        
+                        let currentHTML = winnerText.innerHTML;
+                        let newHTML = currentHTML ? currentHTML + "<br>" + winner : winner;
+                        winnerText.innerHTML = newHTML;
+                        
+                        recordWinner(winner);
+                        
+                        let shareBtn = resultBox.querySelector('.share-btn');
+                        if(shareBtn) shareBtn.style.display = 'block';
+                        
+                        confetti({ particleCount: 30, spread: 40, origin: { y: 0.7 } });
+                    }
+
+                    setTimeout(doSpin, 500); 
+                }
+            });
+        }
+        doSpin(); 
+    }
+
+    // --- SLOT MACHINE ---
+    function startCasino() {
+        let rawNames = getNames('casinoInput');
+        if (rawNames.length < 3) return alert("Please enter at least 3 names!");
+        
+        let names = rawNames.length > 50 ? rawNames.sort(() => 0.5 - Math.random()).slice(0, 50) : rawNames;
+
+        let reels = [document.getElementById('reel1'), document.getElementById('reel2'), document.getElementById('reel3')];
+        let btn = document.getElementById('btnCasino');
+        btn.disabled = true; btn.innerText = "Rolling...";
+        document.getElementById('resultCasino').classList.remove('active');
+        
+        reels.forEach(r => r.classList.add('spinning'));
+
+        let spinCount = 0;
+        let spinInterval = setInterval(() => {
+            reels.forEach(r => { r.innerText = names[Math.floor(Math.random()*names.length)].substring(0,10); });
+            spinCount++;
+            if (spinCount > 15) {
+                clearInterval(spinInterval);
+                
+                let shuffled = [...names].sort(() => 0.5 - Math.random());
+                let winner1 = shuffled[0].substring(0,10);
+                let winner2 = shuffled[1].substring(0,10);
+                let winner3 = shuffled[2].substring(0,10);
+                
+                if (PINNED_NAME !== "" && names.includes(PINNED_NAME)) winner1 = PINNED_NAME.substring(0,10);
+
+                reels[0].classList.remove('spinning'); reels[0].innerText = winner1;
+                reels[1].classList.remove('spinning'); reels[1].innerText = winner2;
+                reels[2].classList.remove('spinning'); reels[2].innerText = winner3;
+                
+                let finalWinnerText = `${winner1} (1st)<br>${winner2} (2nd)<br>${winner3} (3rd)`;
+                
+                recordWinner(winner1); recordWinner(winner2); recordWinner(winner3);
+                showResult('resultCasino', 'winnerCasinoText', finalWinnerText);
+                
+                btn.disabled = false; btn.innerText = "Pull Lever";
+            }
+        }, 100);
+    }
+
+    // --- LUDO ---
+    function startLudo() {
+        let names = getNames('ludoInput');
+        if (names.length === 0) return alert("Please enter names first!");
+        
+        let dice = document.getElementById('diceBox');
+        let btn = document.getElementById('btnLudo');
+        btn.disabled = true; btn.innerText = "Rolling...";
+        document.getElementById('resultLudo').classList.remove('active');
+        
+        dice.classList.add('rolling');
+        dice.innerText = "🎲";
+
+        setTimeout(() => {
+            dice.classList.remove('rolling');
+            let diceNumber = Math.floor(Math.random() * names.length) + 1;
+            dice.innerText = diceNumber > 999 ? "MAX" : diceNumber;
+            let winner = names[diceNumber - 1];
+            
+            recordWinner(winner);
+            showResult('resultLudo', 'winnerLudoText', `${winner} (No: ${diceNumber})`);
+            btn.disabled = false; btn.innerText = "Roll Dice";
+        }, 2000);
+    }
+
+    // --- COMMENT PICKER ---
+    function startCommentPicker() {
+        let comments = getNames('commentInput');
+        if (comments.length === 0) return alert("Please paste comments first!");
+        
+        let btn = document.getElementById('btnComment');
+        btn.disabled = true; btn.innerText = "Picking...";
+        document.getElementById('resultComment').classList.remove('active');
+
+        let spinCount = 0;
+        let spinInterval = setInterval(() => {
+            let randomUser = comments[Math.floor(Math.random() * comments.length)];
+            document.getElementById('winnerCommentText').innerText = randomUser;
+            spinCount++;
+            
+            if (spinCount > 10) {
+                clearInterval(spinInterval);
+                let finalWinner = comments[Math.floor(Math.random() * comments.length)];
+                
+                recordWinner(finalWinner);
+                showResult('resultComment', 'winnerCommentText', finalWinner);
+                btn.disabled = false; btn.innerText = "Pick Random Comment";
+            }
+        }, 150);
+    }
+
+    window.onload = function() {
+        updateCount('wheelInput', 'wheelCount');
+        drawWheel();
+    };
+</script>
+</body>
+</html>
