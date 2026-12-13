@@ -4,18 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     
-    <!-- SEO Meta Tags -->
     <title>Free Spin Wheel & Giveaway Picker | MyGiveaway.shop</title>
     <meta name="description" content="Free online spin wheel, slot machine, ludo dice, and comment picker for YouTube giveaways. Pick random winners instantly. 100% free and easy to use.">
     
-    <!-- Google AdSense Verification -->
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6642278877683860" crossorigin="anonymous"></script>
     
-    <!-- External Scripts -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js" defer></script>
     
-    <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
@@ -23,7 +19,6 @@
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
         
-        /* Full screen layout */
         body { 
             background: radial-gradient(circle at center, #1a0b2e, #0f0518); 
             min-height: 100vh; 
@@ -35,81 +30,29 @@
             overflow-x: hidden;
         }
         
-        /* Remove the box look, make it flat */
-        .main-wrapper {
-            width: 100%;
-            max-width: 900px;
-            margin: 0 auto;
-        }
+        .main-wrapper { width: 100%; max-width: 900px; margin: 0 auto; }
 
-        h1 { 
-            text-align: center; 
-            margin-bottom: 25px; 
-            font-size: 32px; 
-            font-weight: 800; 
-            background: linear-gradient(to right, #ff8a00, #e52e71); 
-            -webkit-background-clip: text; 
-            -webkit-text-fill-color: transparent; 
-            text-transform: uppercase; 
-            letter-spacing: 3px; 
-        }
+        h1 { text-align: center; margin-bottom: 25px; font-size: 32px; font-weight: 800; background: linear-gradient(to right, #ff8a00, #e52e71); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-transform: uppercase; letter-spacing: 3px; }
         
-        /* Tabs - Clean look */
-        .tabs { 
-            display: flex; 
-            gap: 8px; 
-            margin-bottom: 30px; 
-            background: rgba(255,255,255,0.05); 
-            border-radius: 14px; 
-            padding: 8px; 
-            overflow-x: auto; 
-            scrollbar-width: none; 
-            -ms-overflow-style: none; 
-            scroll-behavior: smooth; 
-            border: 1px solid rgba(255,255,255,0.1);
-        }
+        .tabs { display: flex; gap: 8px; margin-bottom: 30px; background: rgba(255,255,255,0.05); border-radius: 14px; padding: 8px; overflow-x: auto; scrollbar-width: none; border: 1px solid rgba(255,255,255,0.1); }
         .tabs::-webkit-scrollbar { display: none; }
-        
-        .tab { 
-            flex: 0 0 auto; 
-            padding: 14px 24px; 
-            text-align: center; 
-            cursor: pointer; 
-            border-radius: 10px; 
-            transition: 0.3s; 
-            font-weight: 600; 
-            font-size: 15px; 
-            white-space: nowrap; 
-            color: #999; 
-        }
-        .tab.active { 
-            background: linear-gradient(to right, #ff8a00, #e52e71); 
-            color: white; 
-            box-shadow: 0 8px 20px rgba(229, 46, 113, 0.4); 
-        }
+        .tab { flex: 0 0 auto; padding: 14px 24px; text-align: center; cursor: pointer; border-radius: 10px; transition: 0.3s; font-weight: 600; font-size: 15px; white-space: nowrap; color: #999; }
+        .tab.active { background: linear-gradient(to right, #ff8a00, #e52e71); color: white; box-shadow: 0 8px 20px rgba(229, 46, 113, 0.4); }
         .tab:hover:not(.active) { background: rgba(255,255,255,0.05); color: white; }
 
         .game-section { display: none; animation: fadeIn 0.5s ease; }
         .game-section.active { display: block; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
 
-        /* Action Row */
         .action-row { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 10px; flex-wrap: wrap; gap: 10px; }
         .name-counter { font-size: 15px; font-weight: bold; color: #fff; background: rgba(255,255,255,0.1); padding: 6px 14px; border-radius: 8px; display: inline-block; border: 1px solid rgba(255,255,255,0.1); }
-        
         .right-controls { display: flex; gap: 10px; align-items: center; }
-        
-        /* Sound Toggle Button */
         .sound-btn { background: rgba(255,255,255,0.1); color: white; border: none; padding: 6px 10px; border-radius: 8px; cursor: pointer; font-size: 16px; transition: 0.3s; }
         .sound-btn:hover { background: rgba(255,255,255,0.2); }
-
-        /* Duplicate Warning */
         .dup-warning { font-size: 12px; font-weight: bold; color: #ff5252; background: rgba(255, 82, 82, 0.1); padding: 5px 10px; border-radius: 8px; display: none; border: 1px solid rgba(255, 82, 82, 0.3); }
         
-        /* Buttons */
         .btn-clear-all { background: #f44336; color: white; padding: 8px 16px; border: none; border-radius: 8px; font-size: 13px; cursor: pointer; font-weight: 600; transition: 0.3s; display: flex; align-items: center; gap: 6px; }
         .btn-clear-all:hover { background: #d32f2f; transform: translateY(-2px); }
-        
         .btn-clean { background: #4caf50; color: white; padding: 8px 16px; border: none; border-radius: 8px; font-size: 13px; cursor: pointer; font-weight: 600; transition: 0.3s; display: flex; align-items: center; gap: 6px; }
         .btn-clean:hover { background: #43a047; transform: translateY(-2px); }
         
@@ -118,22 +61,17 @@
         
         .support-text { font-size: 14px; font-weight: bold; color: #ffeb3b; background: rgba(255, 235, 59, 0.08); padding: 6px 12px; border-radius: 8px; display: inline-block; margin-bottom: 15px; border: 1px solid rgba(255, 235, 59, 0.2); }
 
-        /* Controls / Auto Spin */
         .controls { display: flex; gap: 15px; margin-bottom: 25px; flex-wrap: wrap; align-items: center; justify-content: center; background: rgba(0,0,0,0.2); padding: 15px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.05); }
         .auto-spin-label { font-size: 15px; font-weight: bold; color: #ffeb3b; }
         input[type="number"] { padding: 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.15); width: 90px; font-size: 16px; text-align: center; background: rgba(0,0,0,0.4); color: white; }
         
-        /* Action Buttons */
         button.action-btn { padding: 15px 35px; background: linear-gradient(to right, #ff8a00, #e52e71); color: white; border: none; border-radius: 12px; font-size: 17px; font-weight: 800; cursor: pointer; transition: 0.3s; box-shadow: 0 10px 25px rgba(229, 46, 113, 0.5); text-transform: uppercase; letter-spacing: 1px; width: 100%; max-width: 320px; }
         button.action-btn:hover:not(:disabled) { transform: translateY(-3px); box-shadow: 0 15px 30px rgba(229, 46, 113, 0.7); }
-        
         button.action-btn.cancel-mode { background: linear-gradient(to right, #f44336, #d32f2f); box-shadow: 0 10px 25px rgba(244, 67, 54, 0.5); }
-        
         button.action-btn:disabled { background: #444; cursor: not-allowed; transform: none; box-shadow: none; color: #888; }
         
         .share-btn { background: linear-gradient(to right, #00c6ff, #0072ff); margin-top: 15px; display: none; box-shadow: 0 10px 25px rgba(33, 150, 243, 0.5); }
         
-        /* Result Box */
         .inline-result { display: none; background: rgba(0,0,0,0.7); padding: 20px; border-radius: 14px; margin-top: 20px; text-align: center; border: 2px solid #ff8a00; animation: pop 0.5s ease; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
         .inline-result.active { display: block; }
         .inline-result h3 { color: #ff8a00; font-size: 18px; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; }
@@ -141,34 +79,28 @@
         
         @keyframes pop { 0% { transform: scale(0.8); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
 
-        /* Wheel */
         .wheel-container { position: relative; width: 320px; height: 320px; margin: 0 auto 25px auto; }
-        canvas { width: 100%; height: 100%; border-radius: 50%; box-shadow: 0 0 50px rgba(255,138,0,0.2); transition: transform 6s cubic-bezier(0.1, 0.7, 0.1, 1); }
+        canvas { width: 100%; height: 100%; border-radius: 50%; box-shadow: 0 0 50px rgba(255,138,0,0.2); transition: transform 8s cubic-bezier(0.1, 0.6, 0.1, 1); }
         
-        /* Winner Popup (Center) */
         .winner-popup { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0); background: rgba(15, 5, 24, 0.95); color: white; padding: 20px 30px; border-radius: 20px; border: 3px solid #ffeb3b; font-size: 28px; font-weight: 800; text-align: center; z-index: 20; transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); box-shadow: 0 20px 60px rgba(0,0,0,0.9), 0 0 30px rgba(255, 235, 59, 0.3); text-shadow: 0 0 15px #e52e71; pointer-events: none; }
         .winner-popup.show { transform: translate(-50%, -50%) scale(1); }
 
-        /* Slot Machine */
         .slot-machine { background: #0a0a0a; border: 4px solid #e52e71; border-radius: 18px; padding: 20px; margin: 20px 0; display: flex; justify-content: center; gap: 15px; box-shadow: 0 0 30px rgba(229,46,113,0.3); }
         .reel { background: #fff; color: #111; font-size: 20px; font-weight: 800; width: 30%; height: 80px; display: flex; justify-content: center; align-items: center; border-radius: 10px; overflow: hidden; border: 3px solid #333; text-transform: uppercase; padding: 5px; text-align: center; box-shadow: inset 0 0 20px rgba(0,0,0,0.1); }
         .reel.spinning { animation: slotSpin 0.15s linear infinite; opacity: 0.8; }
         @keyframes slotSpin { 0% { transform: translateY(-15px); } 50% { transform: translateY(15px); } 100% { transform: translateY(-15px); } }
 
-        /* Ludo */
         .dice-container { display: flex; justify-content: center; align-items: center; height: 140px; margin: 20px 0; perspective: 1000px; }
         .dice { width: 90px; height: 90px; background: white; border-radius: 18px; display: flex; justify-content: center; align-items: center; font-size: 45px; font-weight: 800; color: #e52e71; box-shadow: inset 0 0 20px rgba(0,0,0,0.1), 0 15px 30px rgba(0,0,0,0.6); }
         .dice.rolling { animation: rollDice 0.4s linear infinite; }
         @keyframes rollDice { 0% { transform: rotateX(0) rotateY(0); } 50% { transform: rotateX(180deg) rotateY(180deg); } 100% { transform: rotateX(360deg) rotateY(360deg); } }
 
-        /* History */
         .history-panel { margin-top: 30px; background: rgba(0,0,0,0.3); padding: 20px; border-radius: 16px; max-height: 160px; overflow-y: auto; border: 1px solid rgba(255,255,255,0.08); display: none; }
         .history-panel.active { display: block; }
         .history-panel h3 { font-size: 16px; color: #ff8a00; margin-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 8px; }
         .history-list { list-style: none; font-size: 14px; display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 15px; }
         .history-list li { background: rgba(255,255,255,0.08); padding: 6px 14px; border-radius: 20px; color: #ddd; border: 1px solid rgba(255,255,255,0.05); }
 
-        /* Article & Disclaimer Section */
         .article-section { background: #fff; color: #333; width: 100%; max-width: 900px; border-radius: 20px; padding: 40px; margin-bottom: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); margin-top: 20px; }
         .article-section h2 { font-size: 24px; color: #1e3c72; margin-bottom: 15px; font-weight: 800; }
         .article-section h3 { font-size: 18px; color: #e52e71; margin-top: 20px; margin-bottom: 8px; }
@@ -178,7 +110,6 @@
         .disclaimer-box { background: #ffebee; border-left: 6px solid #f44336; padding: 20px; margin-top: 30px; border-radius: 8px; }
         .disclaimer-box p { color: #d32f2f; font-weight: bold; margin: 0; font-size: 14px; }
 
-        /* Winner Card Modal */
         .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); backdrop-filter: blur(10px); z-index: 100; justify-content: center; align-items: center; padding: 20px; flex-direction: column; }
         .modal-overlay.active { display: flex; }
         
@@ -198,13 +129,12 @@
 </head>
 <body>
 
-<!-- Audio Elements for Sounds (Different sounds) -->
+<!-- Audio Elements -->
 <audio id="spinSound" src="https://assets.mixkit.co/active_storage/sfx/2019/2019-preview.mp3" preload="auto"></audio>
 <audio id="casinoSound" src="https://assets.mixkit.co/active_storage/sfx/2018/2018-preview.mp3" preload="auto"></audio>
 <audio id="ludoSound" src="https://assets.mixkit.co/active_storage/sfx/2015/2015-preview.mp3" preload="auto"></audio>
 <audio id="clapSound" src="https://assets.mixkit.co/active_storage/sfx/2017/2017-preview.mp3" preload="auto"></audio>
 
-<!-- Main Wrapper (Full width, no box) -->
 <div class="main-wrapper">
     
     <h1>Lucky Giveaway Hub</h1>
@@ -335,7 +265,6 @@
         </div>
     </div>
 
-    <!-- Winner History & Share Section -->
     <div class="history-panel" id="historyPanel">
         <h3>📜 <span id="historyTitle">Winners</span> (Session History)</h3>
         <ul class="history-list" id="historyList"></ul>
@@ -345,7 +274,6 @@
     </div>
 </div>
 
-<!-- DETAILED ARTICLE SECTION -->
 <div class="article-section">
     <h2>Welcome to MyGiveaway.shop - The Ultimate Free Giveaway Tool</h2>
     <p>Are you a YouTuber, streamer, or social media influencer looking for a fair and exciting way to pick a random winner? <strong>MyGiveaway.shop</strong> is your one-stop solution. We provide 100% free, fast, and visually appealing tools to run giveaways, raffles, and contests on your live streams or social media channels.</p>
@@ -385,7 +313,6 @@
     </div>
 </div>
 
-<!-- Winner Card Modal (UPDATED) -->
 <div class="modal-overlay" id="winnerModal">
     <div id="cardToDownload">
         <div class="card-content">
@@ -407,8 +334,13 @@
 <script>
     let gameHistories = { wheel: [], casino: [], ludo: [], comment: [] };
     let activeGame = 'wheel';
-    const PINNED_NAME = ""; 
     
+    // Game State Flags
+    let isWheelSpinning = false;
+    let isCasinoSpinning = false;
+    let isLudoSpinning = false;
+    let isCommentSpinning = false;
+
     // Audio State
     let isSoundOn = true;
     const spinSound = document.getElementById('spinSound');
@@ -416,11 +348,9 @@
     const ludoSound = document.getElementById('ludoSound');
     const clapSound = document.getElementById('clapSound');
 
-    // Sound Toggle
     function toggleSound() {
         isSoundOn = !isSoundOn;
-        const btns = document.querySelectorAll('.sound-btn');
-        btns.forEach(btn => btn.innerText = isSoundOn ? '🔊' : '🔇');
+        document.querySelectorAll('.sound-btn').forEach(btn => btn.innerText = isSoundOn ? '🔊' : '🔇');
         
         if (!isSoundOn) {
             spinSound.pause();
@@ -431,12 +361,33 @@
     }
 
     function switchTab(mode, event) {
+        // Force stop all games
+        isWheelSpinning = false;
+        isCasinoSpinning = false;
+        isLudoSpinning = false;
+        isCommentSpinning = false;
+
+        // Pause all sounds
+        spinSound.pause();
+        casinoSound.pause();
+        ludoSound.pause();
+
+        // Reset buttons
+        document.getElementById('btnWheel').innerText = "Spin the Wheel";
+        document.getElementById('btnWheel').classList.remove('cancel-mode');
+        document.getElementById('btnCasino').innerText = "Pull Lever";
+        document.getElementById('btnCasino').classList.remove('cancel-mode');
+        document.getElementById('btnLudo').innerText = "Roll Dice";
+        document.getElementById('btnLudo').classList.remove('cancel-mode');
+        document.getElementById('btnComment').innerText = "Pick Random Comment";
+        document.getElementById('btnComment').classList.remove('cancel-mode');
+
+        document.getElementById('winnerPopup').classList.remove('show');
+
         activeGame = mode;
         document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
         document.querySelectorAll('.game-section').forEach(s => s.classList.remove('active'));
         document.querySelectorAll('.inline-result').forEach(r => r.classList.remove('active'));
-        
-        document.getElementById('winnerPopup').classList.remove('show');
 
         let clickedTab = event.target;
         clickedTab.classList.add('active');
@@ -617,15 +568,13 @@
         }
     }
 
-    // --- SPIN WHEEL (FIXED AUDIO LOGIC) ---
+    // --- SPIN WHEEL ---
     let canvas = document.getElementById('wheelCanvas');
     let ctx = canvas.getContext('2d');
     let currentAngle = 0;
-    let isSpinning = false;
-    let isCancelled = false; 
-    const colors = ['#ff8a00', '#e52e71', '#00c6ff', '#4caf50', '#9c27b0', '#ffeb3b', '#ff5722', '#00bcd4'];
     let currentWheelNames = [];
     let audioFadeInterval;
+    const colors = ['#ff8a00', '#e52e71', '#00c6ff', '#4caf50', '#9c27b0', '#ffeb3b', '#ff5722', '#00bcd4'];
 
     function drawWheel() {
         let rawNames = getNames('wheelInput');
@@ -684,54 +633,49 @@
         
         currentWheelNames = rawNames;
         
-        // Play Sound (Starts Once)
         if (isSoundOn) {
-            spinSound.pause(); // Stop previous if any
+            spinSound.pause(); 
             spinSound.currentTime = 0;
             spinSound.volume = 1.0;
             spinSound.play().catch(e => console.log("Audio play blocked"));
             
-            // Fade out sound over 6 seconds
             audioFadeInterval = setInterval(() => {
                 if (spinSound.volume > 0.05) {
-                    spinSound.volume -= 0.02; // Very smooth fade out
+                    spinSound.volume -= 0.015; 
                 } else {
                     spinSound.volume = 0;
                     clearInterval(audioFadeInterval);
-                    spinSound.pause(); // Pause when volume reaches 0
+                    spinSound.pause(); 
                 }
-            }, 100); // Reduce volume every 100ms
+            }, 100); 
         }
 
-        let spins = Math.floor(Math.random() * 3) + 5; 
+        let spins = Math.floor(Math.random() * 3) + 5;
         let extraAngle = Math.random() * 360;
-        
         let targetIndex = Math.floor(Math.random() * currentWheelNames.length);
         let sliceAngleDeg = 360 / currentWheelNames.length;
-        
         let targetAngle = 360 - (targetIndex * sliceAngleDeg) - (sliceAngleDeg / 2);
-        currentAngle += (spins * 360) + targetAngle;
         
+        currentAngle += (spins * 360) + targetAngle;
         canvas.style.transform = `rotate(${currentAngle}deg)`;
 
         setTimeout(() => {
             clearInterval(audioFadeInterval);
             spinSound.pause();
             
-            if (isCancelled) return callback(false); 
+            if (!isWheelSpinning) return callback(false); 
 
             let winner = currentWheelNames[targetIndex];
             callback(true, winner); 
-        }, 6000); 
+        }, 8000); 
     }
 
     function toggleSpin() {
         let btn = document.getElementById('btnWheel');
         let popup = document.getElementById('winnerPopup');
 
-        if (isSpinning) {
-            isCancelled = true;
-            isSpinning = false;
+        if (isWheelSpinning) {
+            isWheelSpinning = false;
             btn.innerText = "Spin the Wheel";
             btn.classList.remove('cancel-mode');
             popup.classList.remove('show'); 
@@ -741,7 +685,6 @@
         }
 
         let rawNames = getNames('wheelInput');
-        
         if (rawNames.length === 0) return alert("Please paste at least 1 name to spin!");
         
         let uniqueNames = [...new Set(rawNames)];
@@ -754,16 +697,13 @@
 
         let totalSpins = parseInt(document.getElementById('autoSpinCount').value) || 1;
         
-        isSpinning = true;
-        isCancelled = false;
+        isWheelSpinning = true;
         popup.classList.remove('show'); 
-        
         btn.innerText = "Cancel Spin";
         btn.classList.add('cancel-mode');
         
         let resultBox = document.getElementById('resultWheel');
         let winnerText = document.getElementById('winnerWheelText');
-        
         winnerText.innerHTML = "";
         resultBox.classList.add('active');
         
@@ -771,8 +711,8 @@
         let uniqueWinners = []; 
 
         function doSpin() {
-            if (isCancelled || currentSpinCount >= totalSpins) {
-                isSpinning = false;
+            if (!isWheelSpinning || currentSpinCount >= totalSpins) {
+                isWheelSpinning = false;
                 btn.innerText = "Spin the Wheel";
                 btn.classList.remove('cancel-mode');
                 setTimeout(() => drawWheel(), 1000);
@@ -780,11 +720,11 @@
             }
 
             currentSpinCount++;
-            btn.innerText = `Spinning (${currentSpinCount}/${totalSpins})... \n(Cancel)`;
+            btn.innerText = `Spinning (${currentSpinCount}/${totalSpins})...`;
             
             performSingleSpin((success, winner) => {
-                if (!success || isCancelled) {
-                    isSpinning = false;
+                if (!success || !isWheelSpinning) {
+                    isWheelSpinning = false;
                     btn.innerText = "Spin the Wheel";
                     btn.classList.remove('cancel-mode');
                     return;
@@ -793,28 +733,32 @@
                 if (success) {
                     if(!uniqueWinners.includes(winner)) {
                         uniqueWinners.push(winner);
-                        
                         let currentHTML = winnerText.innerHTML;
                         let newHTML = currentHTML ? currentHTML + "<br>" + winner : winner;
                         winnerText.innerHTML = newHTML;
-                        
                         popup.innerText = winner;
                         popup.classList.add('show');
-                        
                         recordWinner(winner);
-                        
                         confetti({ particleCount: 30, spread: 40, origin: { y: 0.7 } });
                     }
-
-                    setTimeout(doSpin, 1000); 
+                    setTimeout(doSpin, 1500); 
                 }
             });
         }
         doSpin(); 
     }
 
-    // --- SLOT MACHINE (FIXED AUDIO) ---
+    // --- SLOT MACHINE ---
     function toggleCasino() {
+        let btn = document.getElementById('btnCasino');
+        if (isCasinoSpinning) {
+            isCasinoSpinning = false;
+            btn.innerText = "Pull Lever";
+            btn.classList.remove('cancel-mode');
+            casinoSound.pause();
+            return;
+        }
+
         let rawNames = getNames('casinoInput');
         if (rawNames.length < 1) return alert("Please enter at least 1 name!");
         
@@ -825,55 +769,78 @@
             document.getElementById('casinoDupWarn').style.display = 'none';
         }
 
-        let names = uniqueNames;
-
-        let reels = [document.getElementById('reel1'), document.getElementById('reel2'), document.getElementById('reel3')];
-        let btn = document.getElementById('btnCasino');
-        btn.disabled = true; btn.innerText = "Rolling...";
-        document.getElementById('resultCasino').classList.remove('active');
+        let totalSpins = parseInt(document.getElementById('autoSpinCasino').value) || 1;
         
-        reels.forEach(r => r.classList.add('spinning'));
+        isCasinoSpinning = true;
+        btn.innerText = "Cancel Spin";
+        btn.classList.add('cancel-mode');
+        
+        let resultBox = document.getElementById('resultCasino');
+        let winnerText = document.getElementById('winnerCasinoText');
+        winnerText.innerHTML = "";
+        resultBox.classList.add('active');
+        
+        let currentSpinCount = 0;
 
-        // Play Casino Sound
-        if (isSoundOn) {
-            casinoSound.pause();
-            casinoSound.currentTime = 0;
-            casinoSound.volume = 1.0;
-            casinoSound.play().catch(e => console.log("Audio play blocked"));
-            
-            let casinoFade = setInterval(() => {
-                if (casinoSound.volume > 0.05) { casinoSound.volume -= 0.02; } 
-                else { casinoSound.volume = 0; clearInterval(casinoFade); casinoSound.pause(); }
+        function doCasinoSpin() {
+            if (!isCasinoSpinning || currentSpinCount >= totalSpins) {
+                isCasinoSpinning = false;
+                btn.innerText = "Pull Lever";
+                btn.classList.remove('cancel-mode');
+                return;
+            }
+
+            currentSpinCount++;
+            btn.innerText = `Spinning (${currentSpinCount}/${totalSpins})...`;
+
+            let names = uniqueNames;
+            let reels = [document.getElementById('reel1'), document.getElementById('reel2'), document.getElementById('reel3')];
+            reels.forEach(r => r.classList.add('spinning'));
+
+            if (isSoundOn) {
+                casinoSound.pause();
+                casinoSound.currentTime = 0;
+                casinoSound.volume = 1.0;
+                casinoSound.play().catch(e => console.log("Audio play blocked"));
+            }
+
+            let spinCount = 0;
+            let spinInterval = setInterval(() => {
+                let randomName = names[Math.floor(Math.random()*names.length)].substring(0,10);
+                reels.forEach(r => { r.innerText = randomName; });
+                spinCount++;
+                if (spinCount > 15) {
+                    clearInterval(spinInterval);
+                    casinoSound.pause();
+                    
+                    if (!isCasinoSpinning) return;
+
+                    let winner = names[Math.floor(Math.random()*names.length)].substring(0,10);
+                    reels[0].classList.remove('spinning'); reels[0].innerText = winner;
+                    reels[1].classList.remove('spinning'); reels[1].innerText = winner;
+                    reels[2].classList.remove('spinning'); reels[2].innerText = winner;
+                    
+                    recordWinner(winner);
+                    showResult('resultCasino', 'winnerCasinoText', `${winner} (Winner)`);
+                    
+                    setTimeout(doCasinoSpin, 1500);
+                }
             }, 100);
         }
-
-        let spinCount = 0;
-        let spinInterval = setInterval(() => {
-            let randomName = names[Math.floor(Math.random()*names.length)].substring(0,10);
-            reels.forEach(r => { r.innerText = randomName; });
-            spinCount++;
-            if (spinCount > 15) {
-                clearInterval(spinInterval);
-                casinoSound.pause();
-                
-                let winner = names[Math.floor(Math.random()*names.length)].substring(0,10);
-                
-                reels[0].classList.remove('spinning'); reels[0].innerText = winner;
-                reels[1].classList.remove('spinning'); reels[1].innerText = winner;
-                reels[2].classList.remove('spinning'); reels[2].innerText = winner;
-                
-                let finalWinnerText = `${winner} (Winner)`;
-                
-                recordWinner(winner);
-                showResult('resultCasino', 'winnerCasinoText', finalWinnerText);
-                
-                btn.disabled = false; btn.innerText = "Pull Lever";
-            }
-        }, 100);
+        doCasinoSpin();
     }
 
-    // --- LUDO (FIXED AUDIO) ---
+    // --- LUDO ---
     function toggleLudo() {
+        let btn = document.getElementById('btnLudo');
+        if (isLudoSpinning) {
+            isLudoSpinning = false;
+            btn.innerText = "Roll Dice";
+            btn.classList.remove('cancel-mode');
+            ludoSound.pause();
+            return;
+        }
+
         let names = getNames('ludoInput');
         if (names.length === 0) return alert("Please enter names first!");
         
@@ -885,38 +852,71 @@
         }
         names = uniqueNames;
 
-        let dice = document.getElementById('diceBox');
-        let btn = document.getElementById('btnLudo');
-        btn.disabled = true; btn.innerText = "Rolling...";
-        document.getElementById('resultLudo').classList.remove('active');
+        let totalSpins = parseInt(document.getElementById('autoSpinLudo').value) || 1;
         
-        dice.classList.add('rolling');
-        dice.innerText = "🎲";
+        isLudoSpinning = true;
+        btn.innerText = "Cancel Spin";
+        btn.classList.add('cancel-mode');
+        
+        let resultBox = document.getElementById('resultLudo');
+        let winnerText = document.getElementById('winnerLudoText');
+        winnerText.innerHTML = "";
+        resultBox.classList.add('active');
+        
+        let currentSpinCount = 0;
 
-        // Play Ludo Sound
-        if (isSoundOn) {
-            ludoSound.pause();
-            ludoSound.currentTime = 0;
-            ludoSound.volume = 1.0;
-            ludoSound.play().catch(e => console.log("Audio play blocked"));
+        function doLudoSpin() {
+            if (!isLudoSpinning || currentSpinCount >= totalSpins) {
+                isLudoSpinning = false;
+                btn.innerText = "Roll Dice";
+                btn.classList.remove('cancel-mode');
+                return;
+            }
+
+            currentSpinCount++;
+            btn.innerText = `Spinning (${currentSpinCount}/${totalSpins})...`;
+
+            let dice = document.getElementById('diceBox');
+            dice.classList.add('rolling');
+            dice.innerText = "🎲";
+
+            if (isSoundOn) {
+                ludoSound.pause();
+                ludoSound.currentTime = 0;
+                ludoSound.volume = 1.0;
+                ludoSound.play().catch(e => console.log("Audio play blocked"));
+            }
+
+            setTimeout(() => {
+                dice.classList.remove('rolling');
+                ludoSound.pause();
+                
+                if (!isLudoSpinning) return;
+                
+                let diceNumber = Math.floor(Math.random() * names.length) + 1;
+                dice.innerText = diceNumber > 999 ? "MAX" : diceNumber;
+                let winner = names[diceNumber - 1];
+                
+                recordWinner(winner);
+                showResult('resultLudo', 'winnerLudoText', `${winner} (No: ${diceNumber})`);
+                
+                setTimeout(doLudoSpin, 1500);
+            }, 2000);
         }
-
-        setTimeout(() => {
-            dice.classList.remove('rolling');
-            ludoSound.pause();
-            
-            let diceNumber = Math.floor(Math.random() * names.length) + 1;
-            dice.innerText = diceNumber > 999 ? "MAX" : diceNumber;
-            let winner = names[diceNumber - 1];
-            
-            recordWinner(winner);
-            showResult('resultLudo', 'winnerLudoText', `${winner} (No: ${diceNumber})`);
-            btn.disabled = false; btn.innerText = "Roll Dice";
-        }, 2000);
+        doLudoSpin();
     }
 
-    // --- COMMENT PICKER (FIXED AUDIO) ---
+    // --- COMMENT PICKER ---
     function toggleComment() {
+        let btn = document.getElementById('btnComment');
+        if (isCommentSpinning) {
+            isCommentSpinning = false;
+            btn.innerText = "Pick Random Comment";
+            btn.classList.remove('cancel-mode');
+            spinSound.pause();
+            return;
+        }
+
         let comments = getNames('commentInput');
         if (comments.length === 0) return alert("Please paste comments first!");
         
@@ -928,35 +928,58 @@
         }
         comments = uniqueComments;
 
-        let btn = document.getElementById('btnComment');
-        btn.disabled = true; btn.innerText = "Picking...";
-        document.getElementById('resultComment').classList.remove('active');
+        let totalSpins = parseInt(document.getElementById('autoSpinComment').value) || 1;
+        
+        isCommentSpinning = true;
+        btn.innerText = "Cancel Spin";
+        btn.classList.add('cancel-mode');
+        
+        let resultBox = document.getElementById('resultComment');
+        let winnerText = document.getElementById('winnerCommentText');
+        winnerText.innerHTML = "";
+        resultBox.classList.add('active');
+        
+        let currentSpinCount = 0;
 
-        // Play Spin Sound (Low Volume)
-        if (isSoundOn) {
-            spinSound.pause();
-            spinSound.currentTime = 0;
-            spinSound.volume = 0.4;
-            spinSound.play().catch(e => console.log("Audio play blocked"));
-        }
-
-        let spinCount = 0;
-        let spinInterval = setInterval(() => {
-            let randomUser = comments[Math.floor(Math.random() * comments.length)];
-            document.getElementById('winnerCommentText').innerText = randomUser;
-            spinCount++;
-            
-            if (spinCount > 10) {
-                clearInterval(spinInterval);
-                spinSound.pause();
-                
-                let finalWinner = comments[Math.floor(Math.random() * comments.length)];
-                
-                recordWinner(finalWinner);
-                showResult('resultComment', 'winnerCommentText', finalWinner);
-                btn.disabled = false; btn.innerText = "Pick Random Comment";
+        function doCommentSpin() {
+            if (!isCommentSpinning || currentSpinCount >= totalSpins) {
+                isCommentSpinning = false;
+                btn.innerText = "Pick Random Comment";
+                btn.classList.remove('cancel-mode');
+                return;
             }
-        }, 150);
+
+            currentSpinCount++;
+            btn.innerText = `Spinning (${currentSpinCount}/${totalSpins})...`;
+
+            if (isSoundOn) {
+                spinSound.pause();
+                spinSound.currentTime = 0;
+                spinSound.volume = 0.3;
+                spinSound.play().catch(e => console.log("Audio play blocked"));
+            }
+
+            let spinCount = 0;
+            let spinInterval = setInterval(() => {
+                let randomUser = comments[Math.floor(Math.random() * comments.length)];
+                document.getElementById('winnerCommentText').innerText = randomUser;
+                spinCount++;
+                
+                if (spinCount > 10) {
+                    clearInterval(spinInterval);
+                    spinSound.pause();
+                    
+                    if (!isCommentSpinning) return;
+                    
+                    let finalWinner = comments[Math.floor(Math.random() * comments.length)];
+                    recordWinner(finalWinner);
+                    showResult('resultComment', 'winnerCommentText', finalWinner);
+                    
+                    setTimeout(doCommentSpin, 1500);
+                }
+            }, 150);
+        }
+        doCommentSpin();
     }
 
     window.onload = function() {
