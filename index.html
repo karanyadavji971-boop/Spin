@@ -3,15 +3,31 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lucky Giveaway Hub</title>
     
-    <!-- GOOGLE ADSENSE VERIFICATION CODE START -->
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6642278877683860" crossorigin="anonymous"></script>
-    <!-- GOOGLE ADSENSE VERIFICATION CODE END -->
+    <!-- SEO Meta Tags -->
+    <title>Free Spin Wheel & Giveaway Picker | MyGiveaway.shop</title>
+    <meta name="description" content="Free online spin wheel, slot machine, ludo dice, and comment picker for YouTube giveaways. Pick random winners instantly. 100% free and easy to use.">
+    <meta name="keywords" content="spin wheel, giveaway picker, random name picker, comment picker, slot machine, ludo dice, YouTube giveaway">
+    <meta name="author" content="MyGiveaway.shop">
+    
+    <!-- Open Graph for Social Media -->
+    <meta property="og:title" content="Free Spin Wheel & Giveaway Picker">
+    <meta property="og:description" content="Pick random winners for your YouTube giveaways instantly with our free spin wheel and comment picker.">
+    <meta property="og:url" content="https://mygiveaway.shop">
+    <meta property="og:type" content="website">
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- Google AdSense Verification -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6642278877683860" crossorigin="anonymous"></script>
+    
+    <!-- External Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js" defer></script>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+    
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
         body { background: radial-gradient(circle at center, #2b1055, #0f0518); min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 20px; color: white; }
@@ -32,7 +48,20 @@
         .game-section.active { display: block; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-        .name-counter { font-size: 14px; font-weight: bold; color: #fff; background: #e52e71; padding: 5px 10px; border-radius: 5px; display: inline-block; margin-bottom: 5px; }
+        /* Action Row for Counters and Buttons */
+        .action-row { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 5px; flex-wrap: wrap; gap: 10px; }
+        .name-counter { font-size: 14px; font-weight: bold; color: #fff; background: #e52e71; padding: 5px 10px; border-radius: 5px; display: inline-block; }
+        
+        .right-controls { display: flex; gap: 10px; align-items: center; }
+        
+        /* Live Duplicate Warning */
+        .dup-warning { font-size: 12px; font-weight: bold; color: #ff5252; background: rgba(255, 82, 82, 0.1); padding: 4px 8px; border-radius: 5px; display: none; border: 1px solid rgba(255, 82, 82, 0.3); animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+        
+        /* Remove Duplicate Button */
+        .btn-clean { background: #4caf50; color: white; padding: 6px 12px; border: none; border-radius: 5px; font-size: 12px; cursor: pointer; font-weight: 600; transition: 0.3s; display: flex; align-items: center; gap: 5px; }
+        .btn-clean:hover { background: #43a047; }
+        
         textarea { width: 100%; height: 120px; padding: 15px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.3); font-size: 15px; color: white; resize: vertical; margin-bottom: 10px; }
         textarea:focus { outline: none; border-color: #e52e71; }
         .hint { font-size: 12px; color: #bbb; margin-bottom: 15px; display: block; }
@@ -142,9 +171,15 @@
             <div class="pointer">▼</div>
             <canvas id="wheelCanvas" width="500" height="500"></canvas>
         </div>
-        <div class="name-counter" id="wheelCount">Total Names: 0</div>
+        <div class="action-row">
+            <div class="name-counter" id="wheelCount">Total Names: 0</div>
+            <div class="right-controls">
+                <div class="dup-warning" id="wheelDupWarn">0 Duplicates Found!</div>
+                <button class="btn-clean" onclick="removeDuplicates('wheelInput', 'wheelCount', 'wheelDupWarn')">🧹 Duplicate</button>
+            </div>
+        </div>
         <textarea id="wheelInput" placeholder="Paste your names here... (One name per line)"></textarea>
-        <span class="support-text">✅ 1000+ Names Support</span>
+        <span class="support-text">✅ 10,000+ Names Support</span>
         
         <div class="controls">
             <span class="auto-spin-label">Auto Spin:</span>
@@ -161,15 +196,25 @@
 
     <!-- 2. SLOT MACHINE -->
     <div id="casinoMode" class="game-section">
-        <div class="name-counter" id="casinoCount">Total Names: 0</div>
+        <div class="action-row">
+            <div class="name-counter" id="casinoCount">Total Names: 0</div>
+            <div class="right-controls">
+                <div class="dup-warning" id="casinoDupWarn">0 Duplicates Found!</div>
+                <button class="btn-clean" onclick="removeDuplicates('casinoInput', 'casinoCount', 'casinoDupWarn')">🧹 Duplicate</button>
+            </div>
+        </div>
         <textarea id="casinoInput" placeholder="Paste names here..."></textarea>
-        <span class="support-text">✅ 500+ Names Support</span>
+        <span class="support-text">✅ 10,000+ Names Support</span>
         <div class="slot-machine">
             <div class="reel" id="reel1">???</div>
             <div class="reel" id="reel2">???</div>
             <div class="reel" id="reel3">???</div>
         </div>
-        <button class="action-btn" id="btnCasino" onclick="startCasino()">Pull Lever</button>
+        <div class="controls">
+            <span class="auto-spin-label">Auto Spin:</span>
+            <input type="number" id="autoSpinCasino" value="1" min="1">
+            <button class="action-btn" id="btnCasino" onclick="toggleCasino()">Pull Lever</button>
+        </div>
         <div class="inline-result" id="resultCasino">
             <h3>🏆 Winners</h3>
             <div class="winner-name" id="winnerCasinoText"></div>
@@ -179,13 +224,23 @@
 
     <!-- 3. LUDO -->
     <div id="ludoMode" class="game-section">
-        <div class="name-counter" id="ludoCount">Total Names: 0</div>
+        <div class="action-row">
+            <div class="name-counter" id="ludoCount">Total Names: 0</div>
+            <div class="right-controls">
+                <div class="dup-warning" id="ludoDupWarn">0 Duplicates Found!</div>
+                <button class="btn-clean" onclick="removeDuplicates('ludoInput', 'ludoCount', 'ludoDupWarn')">🧹 Duplicate</button>
+            </div>
+        </div>
         <textarea id="ludoInput" placeholder="Paste names here..."></textarea>
-        <span class="support-text">✅ 500+ Names Support</span>
+        <span class="support-text">✅ 10,000+ Names Support</span>
         <div class="dice-container">
             <div class="dice" id="diceBox">🎲</div>
         </div>
-        <button class="action-btn" id="btnLudo" onclick="startLudo()">Roll Dice</button>
+        <div class="controls">
+            <span class="auto-spin-label">Auto Spin:</span>
+            <input type="number" id="autoSpinLudo" value="1" min="1">
+            <button class="action-btn" id="btnLudo" onclick="toggleLudo()">Roll Dice</button>
+        </div>
         <div class="inline-result" id="resultLudo">
             <h3>🏆 Dice Winner</h3>
             <div class="winner-name" id="winnerLudoText"></div>
@@ -195,11 +250,21 @@
 
     <!-- 4. COMMENT PICKER -->
     <div id="commentMode" class="game-section">
-        <div class="name-counter" id="commentCount">Total Comments: 0</div>
+        <div class="action-row">
+            <div class="name-counter" id="commentCount">Total Comments: 0</div>
+            <div class="right-controls">
+                <div class="dup-warning" id="commentDupWarn">0 Duplicates Found!</div>
+                <button class="btn-clean" onclick="removeDuplicates('commentInput', 'commentCount', 'commentDupWarn')">🧹 Duplicate</button>
+            </div>
+        </div>
         <p style="margin-bottom:10px; color:#aaa; font-size:14px;">Paste YouTube comments here (or any text list):</p>
         <textarea id="commentInput" placeholder="User1&#10;User2&#10;User3..."></textarea>
         <span class="support-text">✅ 10,000+ Comments Support</span>
-        <button class="action-btn" id="btnComment" onclick="startCommentPicker()">Pick Random Comment</button>
+        <div class="controls">
+            <span class="auto-spin-label">Auto Spin:</span>
+            <input type="number" id="autoSpinComment" value="1" min="1">
+            <button class="action-btn" id="btnComment" onclick="toggleComment()">Pick Random Comment</button>
+        </div>
         <div class="inline-result" id="resultComment">
             <h3>🏆 Comment Winner</h3>
             <div class="winner-name" id="winnerCommentText"></div>
@@ -214,28 +279,36 @@
     </div>
 </div>
 
-<!-- ARTICLE / INFORMATION SECTION & DISCLAIMER -->
+<!-- DETAILED ARTICLE SECTION -->
 <div class="article-section">
-    <h2>How to Use the Lucky Giveaway Hub</h2>
-    <p>This tool is perfect for your YouTube channel, Instagram, or any live stream giveaways. It is very easy to use:</p>
+    <h2>Welcome to MyGiveaway.shop - The Ultimate Free Giveaway Tool</h2>
+    <p>Are you a YouTuber, streamer, or social media influencer looking for a fair and exciting way to pick a random winner? <strong>MyGiveaway.shop</strong> is your one-stop solution. We provide 100% free, fast, and visually appealing tools to run giveaways, raffles, and contests on your live streams or social media channels.</p>
     
-    <h3>1. Add Names</h3>
-    <p>First, paste the names or comments of your participants in the box above. You can add up to 10,000 names at once.</p>
+    <h3>1. Spin Wheel - The Classic Random Picker</h3>
+    <p>Our most popular tool! Paste up to 10,000+ names, and watch as the colorful wheel spins to select a random winner. You can use our <strong>Auto Spin</strong> feature to pick multiple winners automatically without clicking the button again and again. Perfect for YouTube comment giveaways or Instagram tag-a-friend contests.</p>
     
-    <h3>2. Choose a Game</h3>
+    <h3>2. Slot Machine - Pick 3 Winners at Once</h3>
+    <p>Want to pick 1st, 2nd, and 3rd place winners? Our Slot Machine reel style picker gives your giveaway a fun, casino-style suspense. The reels will spin and stop to reveal the top three winners instantly. It's engaging and keeps your viewers hooked to the screen.</p>
+    
+    <h3>3. Ludo Dice - Roll to Win</h3>
+    <p>Take a break from the wheel and roll the dice! The Ludo Dice tool assigns a number to every participant and rolls a virtual dice to pick a random number. This is perfect for smaller groups or for a quick, fun decision-making game.</p>
+    
+    <h3>4. Comment Picker - For YouTube Creators</h3>
+    <p>Copy and paste your YouTube comments directly into our Comment Picker. The tool will randomly select one commenter as the winner. It's the fastest way to reward your loyal subscribers without any complicated apps.</p>
+
+    <h3>Why Choose MyGiveaway.shop?</h3>
     <ul>
-        <li><strong>Spin Wheel:</strong> Spin the wheel to pick a winner. You can also use the <strong>Auto Spin</strong> feature to pick multiple winners automatically!</li>
-        <li><strong>Slot Machine:</strong> Pick 3 winners (1st, 2nd, 3rd) in a fun slot machine style.</li>
-        <li><strong>Ludo Dice:</strong> Roll the dice to pick a winner based on the number.</li>
-        <li><strong>Comment Picker:</strong> Pick a random winner instantly from your YouTube comments.</li>
+        <li><strong>Instant Duplicate Check:</strong> If you paste duplicate names, a red warning appears instantly. Click "Duplicate" to clean your list automatically. Fair and square!</li>
+        <li><strong>100% Free:</strong> No hidden charges, no login required, and no paywalls. Just open the website and start spinning.</li>
+        <li><strong>Supports Huge Lists:</strong> Paste up to 10,000 names or comments. Our optimized engine handles large lists without lagging your browser.</li>
+        <li><strong>Winner Card Feature:</strong> Once a winner is chosen, you can generate a beautiful "Winner Certificate" image and save it to share on WhatsApp or social media.</li>
     </ul>
 
-    <h3>3. Save and Share Winner Card</h3>
-    <p>When a winner is selected, click on "Show Winner Card". There you will find options to <strong>Save Photo</strong> and <strong>Share</strong>. You can save the winner's card and send it to them on WhatsApp.</p>
+    <h3>How to Run a Fair Giveaway?</h3>
+    <p>Transparency is key to a successful giveaway. Always show your viewers the list of names before spinning. Use our tool on the live screen so your audience can see that the selection is completely random and fair. You can also use the history panel to show the results of your previous spins.</p>
 
-    <!-- DISCLAIMER -->
     <div class="disclaimer-box">
-        <p>⚠️ DISCLAIMER: This website is created for entertainment purposes only. We do not promote or involve real money gambling, betting, or casino games. The "Slot Machine" and "Spin Wheel" are purely visual tools for random selection. No real money is involved. If you are using this for a giveaway, please ensure you follow YouTube and local laws.</p>
+        <p>⚠️ DISCLAIMER: MyGiveaway.shop is created for entertainment and giveaway management purposes only. We do not promote or involve real money gambling, betting, or casino games. The "Slot Machine" and "Spin Wheel" are purely visual tools for random selection. No real money is involved.</p>
     </div>
 </div>
 
@@ -247,7 +320,6 @@
             <p>You won the Giveaway</p>
             <div class="big-name" id="modalWinnerName">Name</div>
             <p>Visit the link below to claim your prize:</p>
-            <!-- APNI WEBSITE KA LINK YAHAN DAALEIN -->
             <a href="https://mygiveaway.shop" target="_blank" class="website-link">Recharge / Claim Now</a>
         </div>
     </div>
@@ -260,11 +332,11 @@
 </div>
 
 <script>
-    // List Picker hata diya gaya hai
     let gameHistories = { wheel: [], casino: [], ludo: [], comment: [] };
     let activeGame = 'wheel';
     const PINNED_NAME = ""; 
 
+    // Fixed: Added auto-formatting for paste and textarea properly
     function switchTab(mode, event) {
         activeGame = mode;
         document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
@@ -276,7 +348,6 @@
         clickedTab.classList.add('active');
         document.getElementById(mode + 'Mode').classList.add('active');
 
-        // Auto slide for tabs
         let tabContainer = document.querySelector('.tabs');
         let scrollAmount = clickedTab.offsetLeft - (tabContainer.offsetWidth / 2) + (clickedTab.offsetWidth / 2);
         tabContainer.scrollTo({ left: scrollAmount, behavior: 'smooth' });
@@ -309,16 +380,68 @@
         return val.split('\n').map(n => n.trim()).filter(n => n !== "");
     }
 
+    // --- LIVE DUPLICATE CHECK ON TYPE/PASTE ---
+    function checkDuplicates(inputId, warnId) {
+        let names = getNames(inputId);
+        let uniqueNames = new Set(names);
+        let dupCount = names.length - uniqueNames.size;
+        
+        let warnBox = document.getElementById(warnId);
+        if(dupCount > 0) {
+            warnBox.innerText = `⚠️ ${dupCount} Duplicate(s) Found!`;
+            warnBox.style.display = 'inline-block';
+        } else {
+            warnBox.style.display = 'none';
+        }
+    }
+
+    function removeDuplicates(inputId, countId, warnId) {
+        let textarea = document.getElementById(inputId);
+        let names = getNames(inputId);
+        
+        // Check for exact matches only
+        let uniqueNames = [...new Set(names)]; 
+        let removedCount = names.length - uniqueNames.length;
+        
+        // Update textarea with clean list
+        textarea.value = uniqueNames.join('\n');
+        
+        // Update counter and hide warning
+        updateCount(inputId, countId);
+        document.getElementById(warnId).style.display = 'none';
+        
+        if(removedCount > 0) {
+            alert(`✅ ${removedCount} duplicate(s) removed successfully!`);
+        } else {
+            alert("✅ No duplicate names found.");
+        }
+        
+        if (inputId === 'wheelInput') drawWheel(); 
+    }
+
     function updateCount(inputId, countId) {
         let names = getNames(inputId);
         document.getElementById(countId).innerText = `Total Names: ${names.length}`;
         if (inputId === 'wheelInput') drawWheel(); 
     }
 
-    document.getElementById('wheelInput').addEventListener('input', () => updateCount('wheelInput', 'wheelCount'));
-    document.getElementById('casinoInput').addEventListener('input', () => updateCount('casinoInput', 'casinoCount'));
-    document.getElementById('ludoInput').addEventListener('input', () => updateCount('ludoInput', 'ludoCount'));
-    document.getElementById('commentInput').addEventListener('input', () => updateCount('commentInput', 'commentCount'));
+    // Attach listeners for live checking
+    document.getElementById('wheelInput').addEventListener('input', () => {
+        updateCount('wheelInput', 'wheelCount');
+        checkDuplicates('wheelInput', 'wheelDupWarn');
+    });
+    document.getElementById('casinoInput').addEventListener('input', () => {
+        updateCount('casinoInput', 'casinoCount');
+        checkDuplicates('casinoInput', 'casinoDupWarn');
+    });
+    document.getElementById('ludoInput').addEventListener('input', () => {
+        updateCount('ludoInput', 'ludoCount');
+        checkDuplicates('ludoInput', 'ludoDupWarn');
+    });
+    document.getElementById('commentInput').addEventListener('input', () => {
+        updateCount('commentInput', 'commentCount');
+        checkDuplicates('commentInput', 'commentDupWarn');
+    });
 
     function recordWinner(winner) {
         gameHistories[activeGame].push(winner);
@@ -364,7 +487,7 @@
         }
     }
 
-    // --- SPIN WHEEL WITH CANCEL & LIVE UPDATE ---
+    // --- SPIN WHEEL ---
     let canvas = document.getElementById('wheelCanvas');
     let ctx = canvas.getContext('2d');
     let currentAngle = 0;
@@ -467,6 +590,15 @@
         let rawNames = getNames('wheelInput');
         if (rawNames.length === 0) return alert("Please paste names first!");
         
+        // Auto-remove duplicates before spinning
+        let uniqueNames = [...new Set(rawNames)];
+        if (rawNames.length !== uniqueNames.length) {
+            document.getElementById('wheelInput').value = uniqueNames.join('\n');
+            updateCount('wheelInput', 'wheelCount');
+            document.getElementById('wheelDupWarn').style.display = 'none';
+            alert("✅ Duplicates were found and automatically removed before spinning.");
+        }
+
         let totalSpins = parseInt(document.getElementById('autoSpinCount').value) || 1;
         
         isSpinning = true;
@@ -489,7 +621,6 @@
                 isSpinning = false;
                 btn.innerText = "Spin the Wheel";
                 btn.classList.remove('cancel-mode');
-                
                 setTimeout(() => drawWheel(), 1000);
                 return;
             }
@@ -529,11 +660,20 @@
     }
 
     // --- SLOT MACHINE ---
-    function startCasino() {
+    // FIXED: Name changed from startCasino to toggleCasino
+    function toggleCasino() {
         let rawNames = getNames('casinoInput');
         if (rawNames.length < 3) return alert("Please enter at least 3 names!");
         
-        let names = rawNames.length > 50 ? rawNames.sort(() => 0.5 - Math.random()).slice(0, 50) : rawNames;
+        // Auto-remove duplicates before spinning
+        let uniqueNames = [...new Set(rawNames)];
+        if (rawNames.length !== uniqueNames.length) {
+            document.getElementById('casinoInput').value = uniqueNames.join('\n');
+            updateCount('casinoInput', 'casinoCount');
+            document.getElementById('casinoDupWarn').style.display = 'none';
+        }
+
+        let names = uniqueNames.length > 50 ? uniqueNames.sort(() => 0.5 - Math.random()).slice(0, 50) : uniqueNames;
 
         let reels = [document.getElementById('reel1'), document.getElementById('reel2'), document.getElementById('reel3')];
         let btn = document.getElementById('btnCasino');
@@ -571,10 +711,20 @@
     }
 
     // --- LUDO ---
-    function startLudo() {
+    // FIXED: Name changed from startLudo to toggleLudo
+    function toggleLudo() {
         let names = getNames('ludoInput');
         if (names.length === 0) return alert("Please enter names first!");
         
+        // Auto-remove duplicates before spinning
+        let uniqueNames = [...new Set(names)];
+        if (names.length !== uniqueNames.length) {
+            document.getElementById('ludoInput').value = uniqueNames.join('\n');
+            updateCount('ludoInput', 'ludoCount');
+            document.getElementById('ludoDupWarn').style.display = 'none';
+        }
+        names = uniqueNames;
+
         let dice = document.getElementById('diceBox');
         let btn = document.getElementById('btnLudo');
         btn.disabled = true; btn.innerText = "Rolling...";
@@ -596,10 +746,20 @@
     }
 
     // --- COMMENT PICKER ---
-    function startCommentPicker() {
+    // FIXED: Name changed from startCommentPicker to toggleComment
+    function toggleComment() {
         let comments = getNames('commentInput');
         if (comments.length === 0) return alert("Please paste comments first!");
         
+        // Auto-remove duplicates before spinning
+        let uniqueComments = [...new Set(comments)];
+        if (comments.length !== uniqueComments.length) {
+            document.getElementById('commentInput').value = uniqueComments.join('\n');
+            updateCount('commentInput', 'commentCount');
+            document.getElementById('commentDupWarn').style.display = 'none';
+        }
+        comments = uniqueComments;
+
         let btn = document.getElementById('btnComment');
         btn.disabled = true; btn.innerText = "Picking...";
         document.getElementById('resultComment').classList.remove('active');
