@@ -7,15 +7,7 @@
     <!-- SEO Meta Tags -->
     <title>Free Spin Wheel & Giveaway Picker | MyGiveaway.shop</title>
     <meta name="description" content="Free online spin wheel, slot machine, ludo dice, and comment picker for YouTube giveaways. Pick random winners instantly. 100% free and easy to use.">
-    <meta name="keywords" content="spin wheel, giveaway picker, random name picker, comment picker, slot machine, ludo dice, YouTube giveaway">
-    <meta name="author" content="MyGiveaway.shop">
     
-    <!-- Open Graph for Social Media -->
-    <meta property="og:title" content="Free Spin Wheel & Giveaway Picker">
-    <meta property="og:description" content="Pick random winners for your YouTube giveaways instantly with our free spin wheel and comment picker.">
-    <meta property="og:url" content="https://mygiveaway.shop">
-    <meta property="og:type" content="website">
-
     <!-- Google AdSense Verification -->
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6642278877683860" crossorigin="anonymous"></script>
     
@@ -58,11 +50,15 @@
         .dup-warning { font-size: 12px; font-weight: bold; color: #ff5252; background: rgba(255, 82, 82, 0.1); padding: 4px 8px; border-radius: 5px; display: none; border: 1px solid rgba(255, 82, 82, 0.3); animation: pulse 1.5s infinite; }
         @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
         
+        /* Clear Button Style */
+        .btn-clear-all { background: #f44336; color: white; padding: 6px 12px; border: none; border-radius: 5px; font-size: 12px; cursor: pointer; font-weight: 600; transition: 0.3s; display: flex; align-items: center; gap: 5px; }
+        .btn-clear-all:hover { background: #d32f2f; }
+        
         /* Remove Duplicate Button */
         .btn-clean { background: #4caf50; color: white; padding: 6px 12px; border: none; border-radius: 5px; font-size: 12px; cursor: pointer; font-weight: 600; transition: 0.3s; display: flex; align-items: center; gap: 5px; }
         .btn-clean:hover { background: #43a047; }
         
-        textarea { width: 100%; height: 120px; padding: 15px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.3); font-size: 15px; color: white; resize: vertical; margin-bottom: 10px; }
+        textarea { width: 100%; height: 120px; padding: 15px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.3); font-size: 15px; color: white; resize: vertical; margin-bottom: 5px; }
         textarea:focus { outline: none; border-color: #e52e71; }
         .hint { font-size: 12px; color: #bbb; margin-bottom: 15px; display: block; }
         .support-text { font-size: 13px; font-weight: bold; color: #ffeb3b; background: rgba(255, 235, 59, 0.1); padding: 5px 10px; border-radius: 5px; display: inline-block; margin-bottom: 10px; }
@@ -113,10 +109,10 @@
         @keyframes rollDice { 0% { transform: rotateX(0) rotateY(0); } 50% { transform: rotateX(180deg) rotateY(180deg); } 100% { transform: rotateX(360deg) rotateY(360deg); } }
 
         /* History */
-        .history-panel { margin-top: 25px; background: rgba(0,0,0,0.4); padding: 15px; border-radius: 12px; max-height: 120px; overflow-y: auto; border: 1px solid rgba(255,255,255,0.1); display: none; }
+        .history-panel { margin-top: 25px; background: rgba(0,0,0,0.4); padding: 15px; border-radius: 12px; max-height: 150px; overflow-y: auto; border: 1px solid rgba(255,255,255,0.1); display: none; }
         .history-panel.active { display: block; }
         .history-panel h3 { font-size: 14px; color: #ff8a00; margin-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 5px; }
-        .history-list { list-style: none; font-size: 13px; display: flex; flex-wrap: wrap; gap: 10px; }
+        .history-list { list-style: none; font-size: 13px; display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
         .history-list li { background: rgba(255,255,255,0.1); padding: 4px 10px; border-radius: 15px; color: #ddd; }
 
         /* Article & Disclaimer Section */
@@ -179,6 +175,9 @@
             </div>
         </div>
         <textarea id="wheelInput" placeholder="Paste your names here... (One name per line)"></textarea>
+        <div style="text-align: right; margin-bottom: 10px;">
+            <button class="btn-clear-all" onclick="clearAll('wheelInput', 'wheelCount', 'wheelDupWarn')">🗑️ Clear</button>
+        </div>
         <span class="support-text">✅ 10,000+ Names Support</span>
         
         <div class="controls">
@@ -190,7 +189,6 @@
         <div class="inline-result" id="resultWheel">
             <h3>🏆 Winner(s)</h3>
             <div class="winner-name" id="winnerWheelText"></div>
-            <button class="action-btn share-btn" onclick="openWinnerCard(document.getElementById('winnerWheelText').innerHTML)">Show Winner Card</button>
         </div>
     </div>
 
@@ -204,6 +202,9 @@
             </div>
         </div>
         <textarea id="casinoInput" placeholder="Paste names here..."></textarea>
+        <div style="text-align: right; margin-bottom: 10px;">
+            <button class="btn-clear-all" onclick="clearAll('casinoInput', 'casinoCount', 'casinoDupWarn')">🗑️ Clear</button>
+        </div>
         <span class="support-text">✅ 10,000+ Names Support</span>
         <div class="slot-machine">
             <div class="reel" id="reel1">???</div>
@@ -218,7 +219,6 @@
         <div class="inline-result" id="resultCasino">
             <h3>🏆 Winners</h3>
             <div class="winner-name" id="winnerCasinoText"></div>
-            <button class="action-btn share-btn" onclick="openWinnerCard(document.getElementById('winnerCasinoText').innerHTML)">Show Winner Card</button>
         </div>
     </div>
 
@@ -232,6 +232,9 @@
             </div>
         </div>
         <textarea id="ludoInput" placeholder="Paste names here..."></textarea>
+        <div style="text-align: right; margin-bottom: 10px;">
+            <button class="btn-clear-all" onclick="clearAll('ludoInput', 'ludoCount', 'ludoDupWarn')">🗑️ Clear</button>
+        </div>
         <span class="support-text">✅ 10,000+ Names Support</span>
         <div class="dice-container">
             <div class="dice" id="diceBox">🎲</div>
@@ -244,7 +247,6 @@
         <div class="inline-result" id="resultLudo">
             <h3>🏆 Dice Winner</h3>
             <div class="winner-name" id="winnerLudoText"></div>
-            <button class="action-btn share-btn" onclick="openWinnerCard(document.getElementById('winnerLudoText').innerHTML)">Show Winner Card</button>
         </div>
     </div>
 
@@ -259,6 +261,9 @@
         </div>
         <p style="margin-bottom:10px; color:#aaa; font-size:14px;">Paste YouTube comments here (or any text list):</p>
         <textarea id="commentInput" placeholder="User1&#10;User2&#10;User3..."></textarea>
+        <div style="text-align: right; margin-bottom: 10px;">
+            <button class="btn-clear-all" onclick="clearAll('commentInput', 'commentCount', 'commentDupWarn')">🗑️ Clear</button>
+        </div>
         <span class="support-text">✅ 10,000+ Comments Support</span>
         <div class="controls">
             <span class="auto-spin-label">Auto Spin:</span>
@@ -268,14 +273,17 @@
         <div class="inline-result" id="resultComment">
             <h3>🏆 Comment Winner</h3>
             <div class="winner-name" id="winnerCommentText"></div>
-            <button class="action-btn share-btn" onclick="openWinnerCard(document.getElementById('winnerCommentText').innerHTML)">Show Winner Card</button>
         </div>
     </div>
 
-    <!-- Winner History -->
+    <!-- Winner History & Share Section -->
     <div class="history-panel" id="historyPanel">
         <h3>📜 <span id="historyTitle">Winners</span> (Session History)</h3>
         <ul class="history-list" id="historyList"></ul>
+        <!-- Share Card Button is now here -->
+        <div style="text-align: center; margin-top: 10px;">
+            <button class="action-btn share-btn" id="globalShareBtn" onclick="openGlobalWinnerCard()">🎉 Show Winner Card</button>
+        </div>
     </div>
 </div>
 
@@ -299,6 +307,7 @@
     <h3>Why Choose MyGiveaway.shop?</h3>
     <ul>
         <li><strong>Instant Duplicate Check:</strong> If you paste duplicate names, a red warning appears instantly. Click "Duplicate" to clean your list automatically. Fair and square!</li>
+        <li><strong>Clear Button:</strong> Easily remove all names and start a fresh giveaway with a single click.</li>
         <li><strong>100% Free:</strong> No hidden charges, no login required, and no paywalls. Just open the website and start spinning.</li>
         <li><strong>Supports Huge Lists:</strong> Paste up to 10,000 names or comments. Our optimized engine handles large lists without lagging your browser.</li>
         <li><strong>Winner Card Feature:</strong> Once a winner is chosen, you can generate a beautiful "Winner Certificate" image and save it to share on WhatsApp or social media.</li>
@@ -312,15 +321,15 @@
     </div>
 </div>
 
-<!-- Winner Card Modal -->
+<!-- Winner Card Modal (UPDATED) -->
 <div class="modal-overlay" id="winnerModal">
     <div id="cardToDownload">
         <div class="card-content">
             <h2>🎉 Congratulations! 🎉</h2>
-            <p>You won the Giveaway</p>
+            <p>You won the Giveaway!</p>
             <div class="big-name" id="modalWinnerName">Name</div>
-            <p>Visit the link below to claim your prize:</p>
-            <a href="https://mygiveaway.shop" target="_blank" class="website-link">Recharge / Claim Now</a>
+            <p>Claim your prize at:</p>
+            <div class="website-link">MyGiveaway.shop</div>
         </div>
     </div>
     
@@ -336,14 +345,12 @@
     let activeGame = 'wheel';
     const PINNED_NAME = ""; 
 
-    // Fixed: Added auto-formatting for paste and textarea properly
     function switchTab(mode, event) {
         activeGame = mode;
         document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
         document.querySelectorAll('.game-section').forEach(s => s.classList.remove('active'));
         document.querySelectorAll('.inline-result').forEach(r => r.classList.remove('active'));
-        document.querySelectorAll('.share-btn').forEach(b => b.style.display = 'none');
-
+        
         let clickedTab = event.target;
         clickedTab.classList.add('active');
         document.getElementById(mode + 'Mode').classList.add('active');
@@ -363,8 +370,11 @@
         let list = document.getElementById('historyList');
         list.innerHTML = "";
         let historyPanel = document.getElementById('historyPanel');
+        let shareBtn = document.getElementById('globalShareBtn');
+
         if (gameHistories[mode].length > 0) {
             historyPanel.classList.add('active');
+            shareBtn.style.display = 'block';
             gameHistories[mode].forEach(winner => {
                 let li = document.createElement('li');
                 li.innerText = winner;
@@ -372,12 +382,32 @@
             });
         } else {
             historyPanel.classList.remove('active');
+            shareBtn.style.display = 'none';
         }
+    }
+
+    // Open Winner Card with all history
+    function openGlobalWinnerCard() {
+        let allWinners = gameHistories[activeGame].join("<br>");
+        if(allWinners === "") return;
+        document.getElementById('modalWinnerName').innerHTML = allWinners;
+        document.getElementById('winnerModal').classList.add('active');
     }
 
     function getNames(inputId) {
         const val = document.getElementById(inputId).value;
         return val.split('\n').map(n => n.trim()).filter(n => n !== "");
+    }
+
+    // --- FIXED: Clear All Function ---
+    function clearAll(inputId, countId, warnId) {
+        document.getElementById(inputId).value = "";
+        document.getElementById(countId).innerText = "Total Names: 0";
+        document.getElementById(warnId).style.display = 'none';
+        
+        if (inputId === 'wheelInput') {
+            drawWheel(); // Reset wheel
+        }
     }
 
     // --- LIVE DUPLICATE CHECK ON TYPE/PASTE ---
@@ -444,17 +474,38 @@
     });
 
     function recordWinner(winner) {
-        gameHistories[activeGame].push(winner);
-        renderHistory(activeGame);
+        if (!gameHistories[activeGame].includes(winner)) {
+            gameHistories[activeGame].push(winner);
+            renderHistory(activeGame);
+            
+            // New Celebration Confetti (Left, Right, Center)
+            var duration = 3 * 1000;
+            var animationEnd = Date.now() + duration;
+            var defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+
+            function randomInRange(min, max) {
+              return Math.random() * (max - min) + min;
+            }
+
+            var interval = setInterval(function() {
+              var timeLeft = animationEnd - Date.now();
+
+              if (timeLeft <= 0) {
+                return clearInterval(interval);
+              }
+
+              var particleCount = 50 * (timeLeft / duration);
+              // since particles fall down, start a bit higher than random
+              confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } }));
+              confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } }));
+            }, 250);
+        }
     }
 
     function showResult(elementId, winnerTextId, winner) {
         let box = document.getElementById(elementId);
         document.getElementById(winnerTextId).innerHTML = winner;
         box.classList.add('active');
-        let shareBtn = box.querySelector('.share-btn');
-        if(shareBtn) shareBtn.style.display = 'block';
-        confetti({ particleCount: 100, spread: 60, origin: { y: 0.7 } });
     }
 
     function openWinnerCard(winnerName) {
@@ -646,9 +697,6 @@
                         
                         recordWinner(winner);
                         
-                        let shareBtn = resultBox.querySelector('.share-btn');
-                        if(shareBtn) shareBtn.style.display = 'block';
-                        
                         confetti({ particleCount: 30, spread: 40, origin: { y: 0.7 } });
                     }
 
@@ -659,8 +707,7 @@
         doSpin(); 
     }
 
-    // --- SLOT MACHINE ---
-    // FIXED: Name changed from startCasino to toggleCasino
+    // --- SLOT MACHINE (FIXED: ONE NAME ONLY) ---
     function toggleCasino() {
         let rawNames = getNames('casinoInput');
         if (rawNames.length < 3) return alert("Please enter at least 3 names!");
@@ -673,7 +720,7 @@
             document.getElementById('casinoDupWarn').style.display = 'none';
         }
 
-        let names = uniqueNames.length > 50 ? uniqueNames.sort(() => 0.5 - Math.random()).slice(0, 50) : uniqueNames;
+        let names = uniqueNames;
 
         let reels = [document.getElementById('reel1'), document.getElementById('reel2'), document.getElementById('reel3')];
         let btn = document.getElementById('btnCasino');
@@ -682,27 +729,25 @@
         
         reels.forEach(r => r.classList.add('spinning'));
 
+        // Slot machine effect
         let spinCount = 0;
         let spinInterval = setInterval(() => {
-            reels.forEach(r => { r.innerText = names[Math.floor(Math.random()*names.length)].substring(0,10); });
+            let randomName = names[Math.floor(Math.random()*names.length)].substring(0,10);
+            reels.forEach(r => { r.innerText = randomName; });
             spinCount++;
             if (spinCount > 15) {
                 clearInterval(spinInterval);
                 
-                let shuffled = [...names].sort(() => 0.5 - Math.random());
-                let winner1 = shuffled[0].substring(0,10);
-                let winner2 = shuffled[1].substring(0,10);
-                let winner3 = shuffled[2].substring(0,10);
+                // Pick ONE winner
+                let winner = names[Math.floor(Math.random()*names.length)].substring(0,10);
                 
-                if (PINNED_NAME !== "" && names.includes(PINNED_NAME)) winner1 = PINNED_NAME.substring(0,10);
-
-                reels[0].classList.remove('spinning'); reels[0].innerText = winner1;
-                reels[1].classList.remove('spinning'); reels[1].innerText = winner2;
-                reels[2].classList.remove('spinning'); reels[2].innerText = winner3;
+                reels[0].classList.remove('spinning'); reels[0].innerText = winner;
+                reels[1].classList.remove('spinning'); reels[1].innerText = winner;
+                reels[2].classList.remove('spinning'); reels[2].innerText = winner;
                 
-                let finalWinnerText = `${winner1} (1st)<br>${winner2} (2nd)<br>${winner3} (3rd)`;
+                let finalWinnerText = `${winner} (Winner)`;
                 
-                recordWinner(winner1); recordWinner(winner2); recordWinner(winner3);
+                recordWinner(winner);
                 showResult('resultCasino', 'winnerCasinoText', finalWinnerText);
                 
                 btn.disabled = false; btn.innerText = "Pull Lever";
@@ -711,7 +756,6 @@
     }
 
     // --- LUDO ---
-    // FIXED: Name changed from startLudo to toggleLudo
     function toggleLudo() {
         let names = getNames('ludoInput');
         if (names.length === 0) return alert("Please enter names first!");
@@ -746,7 +790,6 @@
     }
 
     // --- COMMENT PICKER ---
-    // FIXED: Name changed from startCommentPicker to toggleComment
     function toggleComment() {
         let comments = getNames('commentInput');
         if (comments.length === 0) return alert("Please paste comments first!");
