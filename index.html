@@ -223,11 +223,6 @@
     <h1>Lucky Giveaway Hub</h1>
     <p class="fun-note">🎉 Made for fun and entertainment only. No real money, no betting, no gambling.</p>
 
-    <div class="stats-bar" id="statsBar">
-        <div class="stat"><span>👥</span><span class="stat-num" id="statVisitors">—</span><span class="stat-label">Visitors</span></div>
-        <div class="stat"><span>🎮</span><span class="stat-num" id="statGames">—</span><span class="stat-label">Games Played</span></div>
-    </div>
-
     <div class="tabs">
         <div class="tab active" onclick="switchTab('wheel', this)">Spin Wheel</div>
         <div class="tab" onclick="switchTab('counting', this)">Counting Game</div>
@@ -543,7 +538,6 @@
         <li><strong>Use Auto Spin</strong> to draw several winners in a row.</li>
         <li><strong>Watch winners leave your list automatically</strong> as they are picked.</li>
         <li><strong>Save a winners picture</strong> or share the list as text.</li>
-        <li><strong>See live counters</strong> showing visitors and games played on the site.</li>
     </ul>
 
     <h2>The Seven Tools in Detail</h2>
@@ -577,9 +571,6 @@
 
     <h2>Winners Leave the List Automatically</h2>
     <p>As soon as someone wins, their name is removed from the list in the box. That means the same person cannot be picked again by accident, and the number of names left is always visible at the top of the box. If you are choosing several winners with Auto Spin or the Mines board, each result is removed as it appears. The winner history keeps a record of everyone who was picked during your visit.</p>
-
-    <h2>Live Visitor and Game Counters</h2>
-    <p>At the top of the page you may see two live numbers: how many people have visited the site and how many games have been played in total. They are shared by everyone, so they keep growing over time. A visit is counted once per browser, and a game is counted each time someone starts a round. These counters never include the names or comments you paste.</p>
 
     <h2>A Guide for YouTubers: Give Back to Your Viewers</h2>
     <p>If you want to reward your audience with a giveaway, this page lets you do it in front of them, which is the fairest way. Here is a simple plan you can follow.</p>
@@ -632,7 +623,7 @@
     <p>The names and comments you paste are your own responsibility. Please only enter text you are allowed to use, avoid private or sensitive personal details, and do not paste content that infringes someone else's rights. If you believe something on this page infringes your rights, please contact us through the details on this website and we will review it promptly.</p>
 
     <h2>Privacy and Your Data</h2>
-    <p>The pickers work inside your browser. Names, comments and winners are not sent to our servers by the picker, and they disappear when you close or refresh the page. To count visitors, the page saves a small marker in your browser so that you are counted once, and it adds one to the shared totals. No names or personal details are part of that. Like most free websites, this page shows advertising through Google AdSense, which may use cookies or similar technologies. You can manage ad personalisation through your Google ad settings and your browser settings.</p>
+    <p>The pickers work inside your browser. Names, comments and winners are not sent to our servers by the picker, and they disappear when you close or refresh the page. Like most free websites, this page shows advertising through Google AdSense, which may use cookies or similar technologies. You can manage ad personalisation through your Google ad settings and your browser settings.</p>
 
     <h2>Frequently Asked Questions</h2>
     <details>
@@ -654,10 +645,6 @@
     <details>
         <summary>Does the same person win more than once?</summary>
         <p>No. Every winner is removed from the list as soon as they are picked, and duplicate lines are removed before a game starts, so each person counts once.</p>
-    </details>
-    <details>
-        <summary>What do the visitor and games counters show?</summary>
-        <p>They show the total number of visitors and the total number of games started on this site by everyone. Your own names and comments are never part of them.</p>
     </details>
     <details>
         <summary>Do you store or see my list?</summary>
@@ -743,47 +730,7 @@ function toast(msg) {
     toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
 }
 
-/* =========================================================
-   LIVE COUNTERS (visitors + games played)
-   Needs counter.php on the same site. If it is missing the bar stays hidden.
-   ========================================================= */
-const STATS_URL = 'counter.php';
-const fmtNum = n => Number(n).toLocaleString('en-IN');
-function tweenNum(id, to) {
-    const el = $(id), from = parseInt(el.dataset.v || '0', 10) || 0;
-    el.dataset.v = to;
-    if (!el.dataset.init || from === to) { el.dataset.init = '1'; el.textContent = fmtNum(to); return; }
-    const t0 = performance.now();
-    (function step(now) {
-        const p = Math.min(1, (now - t0) / 600);
-        el.textContent = fmtNum(Math.round(from + (to - from) * p));
-        if (p < 1 && Number(el.dataset.v) === to) requestAnimationFrame(step);
-    })(t0);
-}
-function renderStats(d) {
-    if (!d || typeof d.visitors !== 'number' || typeof d.games !== 'number') return;
-    tweenNum('statVisitors', d.visitors);
-    tweenNum('statGames', d.games);
-    $('statsBar').hidden = false;
-}
-async function statsCall(action) {
-    try {
-        const r = await fetch(STATS_URL + '?a=' + action, { method: action === 'get' ? 'GET' : 'POST', cache: 'no-store' });
-        if (!r.ok) return;
-        renderStats(await r.json());
-    } catch (e) { /* counter not available: keep bar hidden */ }
-}
-function initStats() {
-    let first = true;
-    try {
-        first = !localStorage.getItem('mgs_visited');
-        if (first) localStorage.setItem('mgs_visited', '1');
-    } catch (e) {}
-    statsCall(first ? 'visit' : 'get');
-    setInterval(() => { if (!document.hidden) statsCall('get'); }, 5000);   // live: refresh every 5 seconds
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) statsCall('get'); });
-}
-const countPlay = () => statsCall('play');
+const countPlay = () => {};
 
 /* =========================================================
    SOUND (synthesized with Web Audio, so it stays in sync with the action)
@@ -1796,7 +1743,6 @@ window.addEventListener('load', () => {
     drawRoulette();
     buildMinesBoard(false);
     minesInfo();
-    initStats();
     if (document.fonts && document.fonts.ready) {
         document.fonts.ready.then(() => { if (!runningGame) { drawWheel(); drawRoulette(); } });
     }
