@@ -749,10 +749,21 @@ function toast(msg) {
    ========================================================= */
 const STATS_URL = 'counter.php';
 const fmtNum = n => Number(n).toLocaleString('en-IN');
+function tweenNum(id, to) {
+    const el = $(id), from = parseInt(el.dataset.v || '0', 10) || 0;
+    el.dataset.v = to;
+    if (!el.dataset.init || from === to) { el.dataset.init = '1'; el.textContent = fmtNum(to); return; }
+    const t0 = performance.now();
+    (function step(now) {
+        const p = Math.min(1, (now - t0) / 600);
+        el.textContent = fmtNum(Math.round(from + (to - from) * p));
+        if (p < 1 && Number(el.dataset.v) === to) requestAnimationFrame(step);
+    })(t0);
+}
 function renderStats(d) {
     if (!d || typeof d.visitors !== 'number' || typeof d.games !== 'number') return;
-    $('statVisitors').textContent = fmtNum(d.visitors);
-    $('statGames').textContent = fmtNum(d.games);
+    tweenNum('statVisitors', d.visitors);
+    tweenNum('statGames', d.games);
     $('statsBar').hidden = false;
 }
 async function statsCall(action) {
@@ -769,7 +780,8 @@ function initStats() {
         if (first) localStorage.setItem('mgs_visited', '1');
     } catch (e) {}
     statsCall(first ? 'visit' : 'get');
-    setInterval(() => statsCall('get'), 60000);
+    setInterval(() => { if (!document.hidden) statsCall('get'); }, 5000);   // live: refresh every 5 seconds
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) statsCall('get'); });
 }
 const countPlay = () => statsCall('play');
 
@@ -811,45 +823,35 @@ function noiseBurst({ dur = 0.04, vol = 0.3, freq = 2000, q = 1 }) {
     src.connect(f); f.connect(g); g.connect(c.destination);
     src.start();
 }
-/* 12 original sound themes, synthesized live (no audio files = no copyright). A new one plays on every spin. */
-const THEMES = [
-    { n: 'Sports Car',    ty: 'sawtooth', f: 150,  s: 300,  d: .07, v: .10, st: [60, 380, .9],   w: [262, 330, 392, 523] },
-    { n: 'Superbike',     ty: 'square',   f: 90,   s: 140,  d: .05, v: .08, st: [50, 300, .8],   w: [196, 262, 392, 523] },
-    { n: 'Police Siren',  ty: 'sine',     f: 700,  s: 950,  d: .09, v: .12, st: [500, 1000, .6], w: [700, 900, 700, 900] },
-    { n: 'Laser Blaster', ty: 'square',   f: 1800, s: 300,  d: .06, v: .05, st: [2000, 200, .5], w: [880, 1320, 1760] },
-    { n: 'Coin Drop',     ty: 'sine',     f: 1300, s: 1750, d: .07, v: .15, st: [900, 1800, .3], w: [988, 1319, 1568, 1976] },
-    { n: 'Drum Beat',     ty: 'sine',     f: 160,  s: 60,   d: .10, v: .40, st: [120, 50, .4],   w: [110, 110, 165, 220] },
-    { n: 'Cartoon Boing', ty: 'sine',     f: 220,  s: 650,  d: .12, v: .20, st: [150, 700, .5],  w: [330, 440, 330, 660] },
-    { n: 'Temple Bell',   ty: 'triangle', f: 1500, s: 1480, d: .25, v: .12, st: [800, 800, .7],  w: [784, 988, 1175, 1568] },
-    { n: 'Water Drop',    ty: 'sine',     f: 950,  s: 420,  d: .08, v: .20, st: [1200, 300, .4], w: [523, 659, 784, 1047] },
-    { n: 'Robot Beep',    ty: 'square',   f: 440,  s: 440,  d: .05, v: .06, st: [200, 1200, .6], w: [440, 554, 659, 880] },
-    { n: 'Xylophone',     ty: 'triangle', f: 880,  s: 880,  d: .15, v: .20, st: [600, 1200, .4], w: [523, 587, 659, 784] },
-    { n: 'Air Horn',      ty: 'sawtooth', f: 350,  s: 340,  d: .10, v: .08, st: [300, 450, .7],  w: [311, 415, 466, 622] }
-];
-let TH = THEMES[0], lastTh = -1;
-function pickTheme() {
-    let i; do { i = randInt(THEMES.length); } while (i === lastTh);
-    lastTh = i; TH = THEMES[i];
-    if (isSoundOn) toast('🎵 Sound: ' + TH.n);
-}
-function thTick(m = 1) { m = Math.min(2, Math.max(0.5, m)); blip({ freq: TH.f * m, dur: TH.d, type: TH.ty, vol: TH.v, slideTo: Math.max(40, TH.s * m) }); }
-function thStart() { blip({ freq: TH.st[0], dur: TH.st[2], type: TH.ty, vol: 0.2, slideTo: TH.st[1] }); noiseBurst({ dur: 0.08, vol: 0.15, freq: 700 }); }
-function thWin() {
-    TH.w.forEach((f, i) => setTimeout(() => blip({ freq: f, dur: 0.35, type: TH.ty === 'square' ? 'triangle' : TH.ty, vol: 0.22 }), i * 110));
-    for (let i = 0; i < 10; i++) setTimeout(() => noiseBurst({ dur: 0.05, vol: 0.2, freq: 1500 + Math.random() * 3000, q: 0.8 }), 450 + i * 70);
-}
+/* One gentle sound per game: soft notes from a pentatonic scale, synthesized live (no audio files = no copyright). */
+const GAME_SOUNDS = {
+    wheel:    { ty: 'triangle', base: 392, d: .10, v: .16, w: [392, 494, 587, 784] },
+    roulette: { ty: 'sine',     base: 523, d: .20, v: .14, w: [523, 659, 784, 1047] },
+    casino:   { ty: 'triangle', base: 659, d: .08, v: .12, w: [523, 659, 784, 1047] },
+    mines:    { ty: 'sine',     base: 440, d: .12, v: .16, w: [440, 554, 659, 880] },
+    ludo:     { ty: 'sine',     base: 330, d: .07, v: .20, w: [330, 415, 494, 659] },
+    counting: { ty: 'triangle', base: 440, d: .14, v: .14, w: [440, 554, 659, 880] },
+    comment:  { ty: 'sine',     base: 587, d: .09, v: .14, w: [587, 740, 880, 1175] },
+    trading:  { ty: 'triangle', base: 523, d: .08, v: .12, w: [523, 659, 784, 1047] }
+};
+const MELODY = [0, 2, 4, 2, 7, 4, 9, 7];
+let TH = GAME_SOUNDS.wheel, tk = 0;
+function pickTheme() { TH = GAME_SOUNDS[runningGame] || GAME_SOUNDS.wheel; tk = 0; }
+function thTick() { blip({ freq: TH.base * Math.pow(2, MELODY[tk++ % MELODY.length] / 12), dur: TH.d, type: TH.ty, vol: TH.v }); }
+function thStart() { blip({ freq: TH.base, dur: 0.25, type: 'sine', vol: 0.14 }); setTimeout(() => blip({ freq: TH.base * 1.5, dur: 0.3, type: 'sine', vol: 0.14 }), 120); }
+function thWin() { TH.w.forEach((f, i) => setTimeout(() => blip({ freq: f, dur: 0.5, type: 'sine', vol: 0.18 }), i * 120)); }
 const sfx = {
-    wheelTick() { thTick(0.9 + Math.random() * 0.25); },
-    reelTick(f) { thTick(0.7 + f / 600); },
-    reelStop() { blip({ freq: 180, dur: 0.18, type: 'sine', vol: 0.4, slideTo: 70 }); noiseBurst({ dur: 0.05, vol: 0.25, freq: 900 }); },
-    lever() { noiseBurst({ dur: 0.08, vol: 0.2, freq: 600 }); },
-    dice() { noiseBurst({ dur: 0.03, vol: 0.3, freq: 1800 + Math.random() * 2500, q: 2 }); thTick(0.8 + Math.random() * 0.5); },
-    diceLand() { blip({ freq: 150, dur: 0.22, type: 'sine', vol: 0.45, slideTo: 55 }); noiseBurst({ dur: 0.06, vol: 0.4, freq: 1200, q: 1.5 }); },
-    commentTick() { thTick(0.9 + Math.random() * 0.3); },
-    tile() { thTick(1); },
-    gem() { [880, 1175, 1568].forEach((f, i) => setTimeout(() => blip({ freq: f, dur: 0.22, type: 'triangle', vol: 0.25 }), i * 70)); },
-    boom() { noiseBurst({ dur: 0.35, vol: 0.6, freq: 220, q: 0.6 }); blip({ freq: 140, dur: 0.4, type: 'sine', vol: 0.5, slideTo: 40 }); },
-    out() { blip({ freq: 260, dur: 0.2, type: 'sawtooth', vol: 0.15, slideTo: 90 }); },
+    wheelTick() { thTick(); },
+    reelTick() { thTick(); },
+    reelStop() { blip({ freq: 196, dur: 0.25, type: 'sine', vol: 0.25, slideTo: 110 }); },
+    lever() { },
+    dice() { thTick(); },
+    diceLand() { blip({ freq: 220, dur: 0.3, type: 'sine', vol: 0.28, slideTo: 110 }); },
+    commentTick() { thTick(); },
+    tile() { thTick(); },
+    gem() { [880, 1175, 1568].forEach((f, i) => setTimeout(() => blip({ freq: f, dur: 0.25, type: 'sine', vol: 0.16 }), i * 80)); },
+    boom() { blip({ freq: 120, dur: 0.35, type: 'sine', vol: 0.3, slideTo: 45 }); },
+    out() { blip({ freq: 330, dur: 0.2, type: 'sine', vol: 0.14, slideTo: 200 }); },
     win() { thWin(); }
 };
 function toggleSound() {
